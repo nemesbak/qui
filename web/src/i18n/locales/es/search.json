@@ -1,0 +1,187 @@
+{
+  "pageTitle": "Buscar en indexadores",
+  "pageDescription": "Busca en todos los indexadores activados. Elige un tipo de búsqueda.",
+  "indexerSummary": {
+    "label": "Indexadores",
+    "noEnabled": "No hay indexadores activados",
+    "allEnabled": "Todos los activados ({{count}})",
+    "selected": "{{selected}} de {{total}} seleccionados"
+  },
+  "indexerSheet": {
+    "title": "Selección de indexadores",
+    "description": "Elige qué indexadores se incluyen en las búsquedas.",
+    "selectAll": "Seleccionar todos",
+    "clearSelection": "Quitar la selección",
+    "noCategories": "Sin categorías",
+    "backend": {
+      "prowlarr": "Prowlarr",
+      "native": "Nativo",
+      "jackett": "Jackett"
+    },
+    "footer": "{{selected}} de {{total}} indexadores activados seleccionados",
+    "done": "Hecho"
+  },
+  "instanceSelector": {
+    "chooseTarget": "Elige la instancia de destino",
+    "noInstances": "No hay instancias",
+    "offline": "Sin conexión",
+    "targetNamed": "Destino: {{name}}",
+    "targetNamedOffline": "Destino: {{name}} (sin conexión)",
+    "clearSelection": "Quitar la selección",
+    "noInstancesConfigured": "No hay instancias configuradas",
+    "addInstanceNote": "Añade una instancia de descarga en Ajustes > Instancias."
+  },
+  "searchForm": {
+    "advanced": "Avanzado",
+    "active": "Activo",
+    "clear": "Limpiar",
+    "searching": "Buscando...",
+    "search": "Buscar",
+    "advancedNote": "Parámetros Torznab opcionales (pero recomendados).",
+    "searchType": "Tipo de búsqueda",
+    "searchQuery": "Búsqueda",
+    "noIndexers": "No hay indexadores activados. Añade y activa indexadores en la",
+    "indexersPage": "página de Indexadores"
+  },
+  "searchTypes": {
+    "movies": {
+      "label": "Películas",
+      "placeholder": "p. ej., \"Película de ejemplo 2024\", \"Otra película 1999\", \"tt1234567\""
+    },
+    "tv": {
+      "label": "Series",
+      "placeholder": "p. ej., \"Serie de ejemplo S01E01\", \"tvdb 123456\", \"Serie inventada S02\""
+    },
+    "music": {
+      "label": "Música",
+      "placeholder": "p. ej., \"Artista de ejemplo – Álbum de ejemplo\", \"Grupo de ejemplo – EP de debut\""
+    },
+    "books": {
+      "label": "Libros y cómics",
+      "placeholder": "p. ej., \"Título de libro de ejemplo\", \"Saga inventada libro 1\""
+    },
+    "apps": {
+      "label": "Aplicaciones y juegos",
+      "placeholder": "p. ej., \"ISO de sistema de ejemplo\", \"Aplicación de ejemplo 2025\""
+    },
+    "xxx": {
+      "label": "Adultos",
+      "placeholder": "Escribe el nombre concreto de una release para adultos"
+    }
+  },
+  "advanced": {
+    "imdbId": {
+      "label": "ID de IMDb",
+      "placeholder": "tt1234567"
+    },
+    "tvdbId": {
+      "label": "ID de TVDb",
+      "placeholder": "12345"
+    },
+    "year": {
+      "label": "Año",
+      "placeholder": "2024"
+    },
+    "season": {
+      "label": "Temporada",
+      "placeholder": "1"
+    },
+    "episode": {
+      "label": "Episodio",
+      "placeholder": "2"
+    },
+    "artist": {
+      "label": "Artista",
+      "placeholder": "Nine Inch Nails"
+    },
+    "album": {
+      "label": "Álbum",
+      "placeholder": "The Fragile"
+    },
+    "limit": {
+      "label": "Límite",
+      "placeholder": "100"
+    },
+    "offset": {
+      "label": "Desplazamiento",
+      "placeholder": "0"
+    }
+  },
+  "results": {
+    "showing": "Mostrando {{filtered}} de {{total}} resultados",
+    "filterPlaceholder": "Filtrar resultados...",
+    "clearSearch": "Borrar búsqueda",
+    "clearAllFilters": "Quitar todos los filtros de columna",
+    "pickInstance": "Elegir instancia",
+    "download": "Descargar",
+    "viewDetails": "Ver detalles",
+    "clearSelectionButton": "Quitar la selección",
+    "actions": "Acciones",
+    "quickAddTo": "Añadir rápido a...",
+    "cachedSummary": "En caché {{cached}} · Caduca {{expires}}",
+    "cacheSource": "Origen: {{source}} · Alcance: {{scope}}",
+    "refreshReadyIn": "Listo en {{seconds}} s",
+    "refreshFromIndexers": "Actualizar desde los indexadores",
+    "categoryFallback": "Categoría {{id}}",
+    "noResultsFor": "No hay resultados para \"{{query}}\"",
+    "enterQuery": "Escribe una búsqueda para empezar",
+    "free": "Gratis",
+    "freeNeutral": "Neutral"
+  },
+  "historyMeta": "{{type}} · {{count}} resultados · {{timestamp}}",
+  "table": {
+    "title": "Título",
+    "indexer": "Indexador",
+    "size": "Tamaño",
+    "seeders": "Semillas",
+    "category": "Categoría",
+    "source": "Origen",
+    "collection": "Colección",
+    "group": "Grupo",
+    "freeleech": "Freeleech",
+    "published": "Publicado",
+    "actions": "Acciones",
+    "downloadTorrent": "Descargar .torrent",
+    "viewDetails": "Ver detalles",
+    "noInfoUrl": "Sin URL de información"
+  },
+  "refreshDialog": {
+    "title": "¿Saltarse la caché?",
+    "description": "La petición irá directamente a cada indexador seleccionado. Úsalo con moderación para no superar los límites de peticiones. Podrás volver a actualizar tras una breve espera.",
+    "cancel": "Cancelar",
+    "refreshNow": "Actualizar ahora"
+  },
+  "cache": {
+    "cacheAndLive": "Caché + en directo",
+    "cacheHit": "De la caché",
+    "liveFetch": "En directo"
+  },
+  "card": {
+    "actions": "Acciones",
+    "addToInstance": "Añadir a la instancia",
+    "addToNamed": "Añadir a {{name}}",
+    "addToNamedOffline": "Añadir a {{name}} (sin conexión)",
+    "quickAddTo": "Añadir rápido a...",
+    "download": "Descargar",
+    "viewDetails": "Ver detalles",
+    "clearSelection": "Quitar la selección",
+    "seeders": "{{count}} semillas",
+    "published": "Publicado {{date}}"
+  },
+  "toast": {
+    "enterSearchQuery": "Escribe una búsqueda o rellena los parámetros avanzados",
+    "selectIndexer": "Elige al menos un indexador",
+    "noEnabledIndexers": "No hay indexadores activados. Añade y activa indexadores primero.",
+    "noResults": "No hay resultados",
+    "foundResults": "{{total}} resultados encontrados{{suffix}}",
+    "cached": " (en caché)",
+    "searchFailed": "Falló la búsqueda: {{error}}",
+    "failedToLoadIndexers": "No se pudieron cargar los indexadores",
+    "addInstanceFirst": "Añade una instancia de descarga en Ajustes -> Instancias",
+    "chooseInstance": "Elige una instancia para añadir los torrents",
+    "noDownloadUrl": "Este resultado no tiene URL de descarga",
+    "noInfoUrl": "Este resultado no tiene información adicional",
+    "invalidProtocol": "Protocolo de URL no válido",
+    "invalidUrl": "Formato de URL no válido"
+  }
+}

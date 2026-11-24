@@ -49,7 +49,7 @@ async function loadLanguageResources(lng: string): Promise<void> {
   loadedLanguages.add(lng)
 }
 
-export const supportedLanguages = ["en", "uk", "zh-CN", "zh-TW", "fr", "de", "cs", "it", "ko", "pt-BR", "ca"] as const
+export const supportedLanguages = ["en", "uk", "zh-CN", "zh-TW", "fr", "de", "cs", "it", "ko", "pt-BR", "ca", "es"] as const
 export type AppLanguage = (typeof supportedLanguages)[number]
 const LANGUAGE_STORAGE_KEY = "qui.language"
 
@@ -65,6 +65,7 @@ export const languageNames: Record<AppLanguage, string> = {
   ko: "한국어",
   "pt-BR": "Português Brasileiro",
   ca: "Català",
+  es: "Español",
 }
 
 function isAppLanguage(value: string | null): value is AppLanguage {

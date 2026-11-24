@@ -1,0 +1,141 @@
+{
+  "title": "Panel",
+  "description": "Resumen de todas tus instancias de qBittorrent",
+  "incognito": {
+    "turnOn": "Activar el modo incógnito",
+    "turnOff": "Desactivar el modo incógnito"
+  },
+  "stream": {
+    "day": "24 h",
+    "live": "En directo",
+    "noHistory": "Ninguna instancia ha registrado transferencias en las últimas 24 horas. En directo muestra la velocidad mientras esta página está abierta.",
+    "uploadSpeed": "Velocidad de subida",
+    "downloadSpeed": "Velocidad de descarga",
+    "dayUploaded": "{{size}} subidos en 24 h, {{percent}} de cross-seeds",
+    "dayDownloaded": "{{size}} descargados en 24 h",
+    "liveSeeding": "Sembrando: {{seeding}} · Pares: {{peers}}",
+    "liveDownloading": "Descargando: {{downloading}} · Restante: {{size}}",
+    "peakHour": "Hora con más tráfico: {{size}}",
+    "peakSpeed": "Pico: {{speed}}",
+    "dayLabel": "Subida y descarga de todas las instancias en cada una de las últimas 24 horas",
+    "liveLabel": "Velocidad de subida y descarga de todas las instancias en los últimos 3 minutos",
+    "liveStart": "hace 3 min",
+    "now": "Ahora",
+    "loadError": "No se pudo cargar el historial: {{message}}"
+  },
+  "instances": {
+    "title": "Instancias",
+    "instance": "Instancia",
+    "uploaded24h": "Subido, 24 h",
+    "upload": "Subida",
+    "download": "Descarga",
+    "torrents": "Torrents",
+    "issues": "Incidencias",
+    "noIssues": "Ninguna",
+    "loading": "Cargando",
+    "expandAll": "Expandir todo",
+    "collapseAll": "Contraer todo",
+    "altSpeedOff": "Los límites de velocidad alternativos están desactivados",
+    "altSpeedTurnOn": "Activar los límites de velocidad alternativos",
+    "altSpeedTurnOff": "Desactivar los límites de velocidad alternativos",
+    "streamStatus": {
+      "cached": "Mostrando una instantánea guardada del panel mientras se actualiza",
+      "fallback": "Actualizando las estadísticas del panel",
+      "error": "Problema con el flujo de datos; se usa la actualización alternativa"
+    }
+  },
+  "offline": {
+    "password": "Sin conexión: qui vuelve a necesitar la contraseña de la instancia",
+    "cause": "Sin conexión: {{cause}}",
+    "noAnswer": "Sin conexión: qBittorrent no responde",
+    "hidden": "Sin conexión. El modo incógnito oculta el motivo."
+  },
+  "issues": {
+    "unregistered_one": "{{count}} no registrado",
+    "unregistered_other": "{{count}} no registrados",
+    "tracker_down_one": "{{count}} con el tracker caído",
+    "tracker_down_other": "{{count}} con el tracker caído",
+    "tracker_error_one": "{{count}} error del tracker",
+    "tracker_error_other": "{{count}} errores del tracker",
+    "errored_one": "{{count}} error",
+    "errored_other": "{{count}} errores"
+  },
+  "details": {
+    "host": "Host",
+    "torrents": "Torrents",
+    "active": "Activos",
+    "downloading": "Descargando",
+    "seeding": "Sembrando",
+    "size": "Tamaño",
+    "freeSpace": "Espacio libre (ruta predeterminada)",
+    "peers": "Pares",
+    "uptime": "Tiempo en marcha",
+    "version": "qBittorrent",
+    "libtorrent": "libtorrent",
+    "connection": "Conexión",
+    "externalAddresses": "Direcciones externas",
+    "unknown": "Desconocido",
+    "last24h": "Últimas 24 h",
+    "allTime": "Desde siempre",
+    "uploaded": "Subido",
+    "downloaded": "Descargado",
+    "ratio": "ratio {{ratio}}",
+    "uploadSpeed": "Velocidad de subida",
+    "downloadSpeed": "Velocidad de descarga",
+    "chartLabel": "Subida y descarga de {{name}} en cada una de las últimas 24 horas",
+    "altSpeed": "Límites de velocidad alternativos",
+    "altSpeedOn": "Los límites de velocidad alternativos están activados",
+    "addTorrent": "Añadir torrent",
+    "openTorrents": "Abrir los torrents",
+    "openSettings": "Abrir los ajustes de la instancia"
+  },
+  "connection": {
+    "connected": "Conectable",
+    "firewalled": "Tras un cortafuegos",
+    "disconnected": "Desconectado",
+    "other": "Otro"
+  },
+  "trackers": {
+    "title": "Trackers principales, últimas 24 h",
+    "statistics": "Estadísticas",
+    "empty": "Sin subida en las últimas 24 horas."
+  },
+  "attention": {
+    "title": "Requiere atención",
+    "offline": "{{name}} está sin conexión",
+    "lowDisk": "{{name}}: {{free}} libres",
+    "firewalled": "{{name}} está tras un cortafuegos"
+  },
+  "storage": {
+    "title": "Almacenamiento",
+    "help": "Una o varias de estas barras son estimaciones. Cuando qui no puede leer el disco de una instancia, la parte llena muestra sus torrents y la vacía, el espacio libre. Para ver el uso real del disco, activa el acceso al sistema de archivos local o configura el acceso SSH en los ajustes de la instancia.",
+    "free": "{{size}} libres"
+  },
+  "library": {
+    "title": "Biblioteca",
+    "torrents": "Torrents",
+    "totalSize": "Tamaño total",
+    "seedingSize": "Tamaño en siembra",
+    "instances": "Instancias conectadas",
+    "allTime": "Desde siempre",
+    "uploaded": "Subido",
+    "downloaded": "Descargado",
+    "ratio": "Ratio"
+  },
+  "uniqueSize": {
+    "calculating": "calculando",
+    "calculatingTooltip": "qui está leyendo las listas de archivos para encontrar las copias de cada release. Hasta que termine, este tamaño cuenta entero cada cross-seed enlazado."
+  },
+  "quickActions": {
+    "addTorrent": "Añadir torrent",
+    "addTo": "Añadir a {{name}}"
+  },
+  "addInstance": "Añadir instancia",
+  "emptyState": {
+    "noInstances": "No hay instancias configuradas",
+    "getStarted": "Empieza añadiendo tu primera instancia de qBittorrent",
+    "allDisabled": "Todas las instancias están desactivadas",
+    "enableInstance": "Activa una instancia en Ajustes → Instancias para ver las estadísticas del panel.",
+    "manageInstances": "Gestionar instancias"
+  }
+}
