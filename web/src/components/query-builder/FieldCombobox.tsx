@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FIELD_GROUPS, getFieldLabel, getFieldGroupLabel, getFieldType, type DisabledField } from "./constants";
+import { FIELD_GROUPS, getFieldLabel, getFieldGroupLabel, getFieldTypeLabel, type DisabledField } from "./constants";
 import { DisabledOption } from "./DisabledOption";
 
 interface FieldComboboxProps {
@@ -33,7 +33,6 @@ export function FieldCombobox({ value, onChange, disabledFields }: FieldCombobox
 
   const selectedLabel = value ? getFieldLabel(value, t) : null;
 
-  // Check if a field is disabled and get its reason
   const getDisabledReason = (field: string): string | null => {
     const disabled = disabledFields?.find(d => d.field === field);
     return disabled?.reason ?? null;
@@ -94,7 +93,7 @@ function FieldComboboxContent({
           return (
             <ResponsiveCommandGroup key={group.label} heading={groupLabel}>
               {group.fields.map((field) => {
-                const fieldType = getFieldType(field);
+                const fieldType = getFieldTypeLabel(field, t);
                 const fieldLabel = getFieldLabel(field, t);
                 const disabledReason = getDisabledReason(field);
                 const isDisabled = disabledReason !== null;
@@ -115,7 +114,7 @@ function FieldComboboxContent({
                         <span>{fieldLabel}</span>
                         <span className={cn(
                           "ml-auto text-muted-foreground",
-                          isMobile ? "text-xs" : "text-[10px]"
+                          isMobile ? "text-xs" : "text-10"
                         )}>
                           {fieldType}
                         </span>
@@ -146,7 +145,7 @@ function FieldComboboxContent({
                     <span className={cn(
                       "ml-auto",
                       isSelected ? "text-primary/70" : "text-muted-foreground",
-                      isMobile ? "text-xs" : "text-[10px]"
+                      isMobile ? "text-xs" : "text-10"
                     )}>
                       {fieldType}
                     </span>

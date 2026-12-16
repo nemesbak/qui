@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+import { TooltipProvider } from "@/components/ui/tooltip"
 import type { DiscScans } from "@/hooks/useDiscScans"
+import { stubPhone } from "@/test/stubPhone"
 import type { DiscScanRun } from "@/types"
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -21,12 +23,6 @@ vi.mock("react-i18next", async (importOriginal) => ({
 vi.mock("sonner", () => ({ toast }))
 vi.mock("@/lib/utils", async (importOriginal) => ({ ...(await importOriginal<object>()), copyTextToClipboard }))
 
-// The tabs indicator measures itself through ResizeObserver, which jsdom lacks.
-vi.stubGlobal("ResizeObserver", class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-})
 
 afterEach(() => {
   cleanup()
@@ -55,26 +51,49 @@ function scansWith(current?: DiscScanRun, startState: Partial<DiscScans["start"]
 describe("DiscReportButton", () => {
   it("labels the states: no report, active, cached, failed", () => {
     const labels = ([undefined, "pending", "scanning", "completed", "failed", "canceled"] as const).map((status) => {
-      const { getByRole, unmount } = render(<DiscReportButton status={status} onClick={() => {}} />)
+      const { getByRole, unmount } = render(<DiscReportButton status={status} onClick={() => {}} />, { wrapper: TooltipProvider })
       const label = getByRole("button").getAttribute("aria-label")
       unmount()
       return label
     })
     expect(labels).toEqual([
-      "discScan.action",
+      "discScan.actionStart",
       "discScan.actionActive",
       "discScan.actionActive",
       "discScan.actionReady",
       "discScan.actionFailed",
-      "discScan.action",
+      "discScan.actionStart",
     ])
   })
 
   it("does not fire while disabled", () => {
     const onClick = vi.fn()
-    const { getByRole } = render(<DiscReportButton disabled onClick={onClick} />)
+    const { getByRole } = render(<DiscReportButton disabled onClick={onClick} />, { wrapper: TooltipProvider })
     fireEvent.click(getByRole("button"))
     expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it("shows its label on a tap while disabled, without a click on the row around it", () => {
+    const touchWindow = window as Window & { ontouchstart?: unknown }
+    touchWindow.ontouchstart = null
+    try {
+      const onRowClick = vi.fn()
+      const { getByRole } = render(
+        <div onClick={onRowClick}>
+          <DiscReportButton disabled onClick={() => {}} />
+        </div>,
+        { wrapper: TooltipProvider }
+      )
+
+      const wrapper = getByRole("button").parentElement!
+      fireEvent.pointerDown(wrapper, { pointerType: "touch" })
+      fireEvent.click(wrapper)
+
+      expect(getByRole("tooltip").textContent).toContain("discScan.actionStart")
+      expect(onRowClick).not.toHaveBeenCalled()
+    } finally {
+      delete touchWindow.ontouchstart
+    }
   })
 })
 
@@ -160,5 +179,13 @@ describe("TorrentDiscReportDialog", () => {
     expect(getByText("Disc scanning requires local filesystem access")).toBeTruthy()
     fireEvent.click(getByText("discScan.retry"))
     expect(scans.start.mutate).toHaveBeenCalledWith({ discPath: "Set/Disc 1", force: false })
+  })
+
+  it("shows Quick Summary and Forum tabs on a 744 px tablet", () => {
+    stubPhone("tablet")
+    const current = run({ quickSummary: "QUICK", forumsBlock: "[b]FORUM[/b]" })
+    const { getByRole } = render(<TorrentDiscReportDialog discPath={current.discPath} onClose={() => {}} scans={scansWith(current)} />)
+    expect(getByRole("tab", { name: "discScan.quickSummary" })).toBeTruthy()
+    expect(getByRole("tab", { name: "discScan.forum" })).toBeTruthy()
   })
 })

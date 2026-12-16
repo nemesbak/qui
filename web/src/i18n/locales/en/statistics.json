@@ -2,7 +2,6 @@
   "title": "Statistics",
   "recordingSince": "Recording since {{date}}",
   "notRecording": "qui has not recorded any transfer yet.",
-  "partial": "Partial period",
   "periods": {
     "24h": "24 hours",
     "7d": "7 days",
@@ -48,10 +47,8 @@
     "upload": "Upload",
     "download": "Download",
     "other": "Other",
-    "otherCount": "Other ({{groups}})",
     "total": "Total",
     "gap": "Includes a recording gap of {{duration}}",
-    "gapLabel": "gap {{duration}}",
     "foldedDay": "(whole day, UTC)",
     "weekOf": "Week of {{date}}",
     "empty": "No transfer in this period."
@@ -71,10 +68,6 @@
     "weekendsDetail": "of the upload moved on a Saturday or a Sunday",
     "months": "Upload per month, by tracker"
   },
-  "groups": {
-    "public": "Public",
-    "noTracker": "No tracker"
-  },
   "errors": {
     "load": "Could not load the statistics: {{message}}"
   },
@@ -90,7 +83,7 @@
     "title": "Deleted torrents",
     "description": "Who deleted each torrent, and the numbers that it ended with. The newest delete is first.",
     "filters": {
-      "all": "All",
+      "label": "Deleted by",
       "automation": "Automations",
       "user": "You",
       "other": "Other"
@@ -182,6 +175,7 @@
     "deleted": "Deleted",
     "crossSeed": "Cross-seed",
     "note": "A deleted torrent keeps its place with its name. A torrent counts toward the tracker that it has now. First 24 hours is the upload in the 24 hours after the add. It is empty when qui first saw the torrent after them.",
+    "seededNote": "Seeded is the upload in the period divided by the size of the torrent. 1.00x is one full copy.",
     "utcNote": "Each bar is a UTC day.",
     "yearNote": "Each bar is a UTC day, apart from the bar of a year: after the Detail retention, qui keeps one number for each torrent and year."
   },

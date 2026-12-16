@@ -5,27 +5,33 @@
 
 import { HardDrive } from "lucide-react"
 
-import { instanceMarkColorProps, useInstanceMark, type InstanceMark } from "@/lib/instance-marks"
+import { instanceMarkColorProps, instanceMarkEmoji, useInstanceMark, type InstanceMark } from "@/lib/instance-marks"
 import { cn } from "@/lib/utils"
 
 import { findInstanceMarkIcon } from "./instance-mark-icons"
 
 interface MarkGlyphProps {
   mark: InstanceMark
-  /** Shows the letters of a mark without an icon. Without it, such a mark shows the drive icon. */
   letters?: string
-  /** The instance has a problem, for example it is disconnected: the mark takes the destructive color. */
   problem?: boolean
-  /** False keeps the text color, for example on the highlighted row of a list. A problem still shows. */
   colored?: boolean
   className?: string
 }
 
-/** A mark as it would show: its icon, or its letters, in its color. Takes the size of a 16px icon by default. */
 export function MarkGlyph({ mark, letters, problem = false, colored = true, className }: MarkGlyphProps) {
   const Icon = findInstanceMarkIcon(mark.icon)
   const color = problem ? { className: "text-destructive" } : colored ? instanceMarkColorProps(mark.color) : {}
 
+  const emoji = Icon ? null : instanceMarkEmoji(mark)
+
+  if (emoji) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 16 16" className={cn("size-4 shrink-0 overflow-visible", color.className, className)} style={color.style}>
+        <text x="8" y="8" fontSize="14" textAnchor="middle" dominantBaseline="central" fill="currentColor">{emoji}</text>
+        {problem && <circle cx="13.5" cy="2.5" r="2.5" className="fill-destructive" />}
+      </svg>
+    )
+  }
   if (!Icon && letters) {
     return (
       <span aria-hidden="true" className={cn("flex size-4 shrink-0 items-center justify-center text-[11px] font-semibold leading-none whitespace-nowrap", color.className, className)} style={color.style}>
@@ -38,16 +44,10 @@ export function MarkGlyph({ mark, letters, problem = false, colored = true, clas
 }
 
 interface InstanceMarkIconProps extends Omit<MarkGlyphProps, "mark" | "letters"> {
-  /** The id of the instance, or ALL_INSTANCES_ID for Unified. */
   instanceId: number
-  /**
-   * Shows the mark as the icon-only sidebar does: the letters of the mark, or these initials while it has none. Without
-   * it, a mark without an icon shows the drive icon, as everywhere else.
-   */
   autoLetters?: string
 }
 
-/** The stored mark of an instance. By default it shows as an icon, since only the icon-only sidebar shows letters. */
 export function InstanceMarkIcon({ instanceId, autoLetters, ...props }: InstanceMarkIconProps) {
   const [mark] = useInstanceMark(instanceId)
   return <MarkGlyph mark={mark} letters={autoLetters === undefined ? undefined : mark.letters || autoLetters} {...props} />

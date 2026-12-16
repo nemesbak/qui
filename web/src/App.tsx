@@ -9,35 +9,17 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { SyncStreamProvider } from "@/contexts/SyncStreamContext"
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon"
-import { initializePWANativeTheme } from "@/utils/pwaNativeTheme"
-import { initializeTheme } from "@/utils/theme"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { reloadBehindPage } from "@/lib/page-version"
+import { queryClient } from "@/lib/query-client"
+import { QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "@tanstack/react-router"
-import { useEffect } from "react"
-import { setupPWAAutoUpdate } from "./pwa"
 import { router } from "./router"
 
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 1000,
-      refetchOnWindowFocus: false,
-    },
-  },
-})
+router.subscribe("onBeforeNavigate", ({ pathChanged }) => reloadBehindPage(queryClient, pathChanged))
 
 function App() {
   useDynamicFavicon()
-
-  useEffect(() => {
-    initializeTheme().catch(console.error)
-    initializePWANativeTheme()
-
-    if (import.meta.env.PROD) {
-      setupPWAAutoUpdate()
-    }
-  }, [])
 
   return (
     <QueryClientProvider client={queryClient}>

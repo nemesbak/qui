@@ -26,7 +26,6 @@ func (p *recordingPublisher) Publish(ev activity.Event) {
 	p.events = append(p.events, ev)
 }
 
-// newRunNowService gives a live run time to finish; Config{} leaves ApplyTimeout at zero.
 func newRunNowService(t *testing.T) (*Service, int) {
 	t.Helper()
 	svc, instanceID := newDryRunParityService(t, defaultParityFixture())
@@ -131,7 +130,7 @@ func TestManualRun_FinishesAfterTheCallerGoesAway(t *testing.T) {
 	t.Run("instance", func(t *testing.T) {
 		svc, instanceID := newRunNowService(t)
 		rule := runNowPauseRule()
-		rule.InstanceID = instanceID
+		rule.Owner = models.InstanceRuleOwner(instanceID)
 		rule.Enabled = true
 		_, err := svc.ruleStore.Create(t.Context(), rule)
 		require.NoError(t, err)

@@ -5,7 +5,6 @@ package crossseed
 
 import (
 	"bytes"
-	"context"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -22,12 +21,10 @@ import (
 	"github.com/autobrr/qui/internal/fsops/local"
 	"github.com/autobrr/qui/internal/models"
 	internalqb "github.com/autobrr/qui/internal/qbittorrent"
+	"github.com/autobrr/qui/internal/services/crossseed/runresult"
 	"github.com/autobrr/qui/internal/testutil/qbtstub"
-	"github.com/autobrr/qui/pkg/hardlinktree"
 )
 
-// seasonPackRig is the routed rig with the episodes of a season pack on the
-// Source instance "lib": one torrent per episode file in downloads.
 type seasonPackRig struct {
 	*routedRig
 	runs        *stubSeasonPackRunStore
@@ -42,7 +39,7 @@ func newSeasonPackRig(t *testing.T, crossSeedDown bool) *seasonPackRig {
 	settings := models.DefaultCrossSeedAutomationSettings()
 	settings.SeasonPackEnabled = true
 	settings.SeasonPackCoverageThreshold = 1
-	r.svc.automationSettingsLoader = func(context.Context) (*models.CrossSeedAutomationSettings, error) { return settings, nil }
+	r.svc.settingsSource = fixedSettings{settings: settings}
 	r.svc.seasonPackRunStore = r.runs
 	r.settler.runs = r.runs
 
@@ -77,7 +74,6 @@ func (r *seasonPackRig) apply(instanceIDs ...int) *SeasonPackApplyResponse {
 	return resp
 }
 
-// lastRun is the newest season pack history row.
 func (r *seasonPackRig) lastRun() *models.SeasonPackRun {
 	r.t.Helper()
 	require.NotEmpty(r.t, r.runs.runs)
@@ -124,8 +120,6 @@ func TestRoutedSeasonPackLandsOnTheCrossSeedInstance(t *testing.T) {
 	}
 }
 
-// A user with no saved route sees no change: the add goes to the instance
-// that holds the episodes, and history names that instance as the receiver.
 func TestSeasonPackWithoutARouteAddsToTheSourceInstance(t *testing.T) {
 	r := newSeasonPackRig(t, false)
 	require.NoError(t, r.routes.Delete(t.Context(), r.source.ID))
@@ -141,18 +135,11 @@ func TestSeasonPackWithoutARouteAddsToTheSourceInstance(t *testing.T) {
 	assert.Equal(t, r.source.ID, resp.AddedInstanceID)
 }
 
-// The route maps with the base folder of the tree that the cross-device retry
-// built, not the first ranked folder.
 func TestRoutedSeasonPackUsesTheBaseFolderOfTheRetry(t *testing.T) {
 	r := newSeasonPackRig(t, false)
 	first := filepath.Join(filepath.Dir(r.links), "first")
 	r.updateSource(&models.InstanceUpdateParams{HardlinkBaseDir: new(first + "," + r.links)})
-	r.svc.seasonPackLinkCreator = func(ctx context.Context, plan *hardlinktree.TreePlan) (*fsops.TreeCreateResult, error) {
-		if strings.HasPrefix(plan.RootDir, first) {
-			return &fsops.TreeCreateResult{}, crossDeviceLinkError(plan.RootDir)
-		}
-		return local.NewBackend().HardlinkTree(ctx, plan)
-	}
+	r.svc.backendPool = fsops.NewPool(r.instances, &faultyLinkBackend{Backend: local.NewBackend(), crossDevice: []string{first}})
 
 	resp := r.apply()
 
@@ -168,7 +155,7 @@ func TestRoutedSeasonPackStopsWhenTheCrossSeedInstanceCannotSeeTheData(t *testin
 	resp := r.apply()
 
 	assert.False(t, resp.Applied)
-	assert.Equal(t, crossSeedCannotSeeStatus, resp.Reason)
+	assert.Equal(t, runresult.CrossSeedCannotSee.String(), resp.Reason)
 	assert.Equal(t, "Cross-seed instance cannot see the data at /elsewhere/"+seasonPackFixtureName, resp.Message)
 	assert.Empty(t, r.sync.adds[r.crossSeed.ID])
 	assert.Empty(t, r.sync.adds[r.source.ID])
@@ -234,14 +221,10 @@ func TestRoutedSeasonPackAppliesOnlyTheCrossSeedInstanceBlocklist(t *testing.T) 
 	}
 }
 
-// An unavailable Cross-seed instance of any eligible instance stops the whole
-// apply. Another instance never takes the pack in its place.
 func TestRoutedSeasonPackStopsWhenTheCrossSeedInstanceIsUnavailable(t *testing.T) {
 	tests := []struct {
-		name string
-		down bool
-		// other adds an instance without a route that holds the same episodes
-		// and comes first, so it would win.
+		name    string
+		down    bool
 		other   bool
 		wantMsg string
 	}{
@@ -265,7 +248,7 @@ func TestRoutedSeasonPackStopsWhenTheCrossSeedInstanceIsUnavailable(t *testing.T
 			resp := r.apply(instanceIDs...)
 
 			assert.False(t, resp.Applied)
-			assert.Equal(t, crossSeedUnavailableStatus, resp.Reason)
+			assert.Equal(t, runresult.CrossSeedUnavailable.String(), resp.Reason)
 			assert.Contains(t, resp.Message, tt.wantMsg)
 			for id, adds := range r.sync.adds {
 				assert.Empty(t, adds, "instance %d got an add", id)
@@ -275,12 +258,9 @@ func TestRoutedSeasonPackStopsWhenTheCrossSeedInstanceIsUnavailable(t *testing.T
 	}
 }
 
-// A link error keeps its status and never makes a regular add.
 func TestRoutedSeasonPackLinkErrorFailsWithItsStatus(t *testing.T) {
 	r := newSeasonPackRig(t, false)
-	r.svc.seasonPackLinkCreator = func(context.Context, *hardlinktree.TreePlan) (*fsops.TreeCreateResult, error) {
-		return &fsops.TreeCreateResult{}, errors.New("link refused")
-	}
+	r.svc.backendPool = fsops.NewPool(r.instances, &faultyLinkBackend{Backend: local.NewBackend(), createErr: errors.New("link refused")})
 
 	resp := r.apply()
 
@@ -292,8 +272,6 @@ func TestRoutedSeasonPackLinkErrorFailsWithItsStatus(t *testing.T) {
 	assert.Equal(t, &r.crossSeed.ID, r.lastRun().AddedInstanceID)
 }
 
-// The Cross-seed instance has no route, so a match on it stays on it. Its
-// add still checks the hashes on its Source instance.
 func TestRoutedSeasonPackMatchOnTheCrossSeedInstanceStaysThere(t *testing.T) {
 	for _, hashOnSource := range []bool{false, true} {
 		t.Run(fmt.Sprintf("hash on the Source instance %v", hashOnSource), func(t *testing.T) {
@@ -322,9 +300,6 @@ func TestRoutedSeasonPackMatchOnTheCrossSeedInstanceStaysThere(t *testing.T) {
 	}
 }
 
-// Manual assembly sends the add to the Cross-seed instance, skips its
-// blocklist, and shows the mapped destination. The Settle row of the
-// linked-file check names the Cross-seed instance too.
 func TestRoutedManualAssembly(t *testing.T) {
 	r := newSeasonPackRig(t, false)
 	r.updateSource(&models.InstanceUpdateParams{HardlinkDirPreset: new("by-instance")})
@@ -359,25 +334,22 @@ func TestRoutedManualAssemblyStopsWhenTheCrossSeedInstanceIsUnavailable(t *testi
 
 	require.NoError(t, err)
 	assert.False(t, resp.Applied)
-	assert.Equal(t, crossSeedUnavailableStatus, resp.Reason)
+	assert.Equal(t, runresult.CrossSeedUnavailable.String(), resp.Reason)
 	assert.Contains(t, resp.Message, "Cross-seed instance unavailable: seeds: ")
 	assert.Empty(t, r.sync.adds[r.source.ID])
 	r.requireNoLinkTree()
 }
 
-// blockPack puts the hashes of the pack on the blocklist of instanceID.
 func (r *seasonPackRig) blockPack(instanceID int) {
 	r.t.Helper()
 	data, err := base64.StdEncoding.DecodeString(r.torrentData)
 	require.NoError(r.t, err)
 	meta, err := ParseTorrentMetadataWithInfo(data)
 	require.NoError(r.t, err)
-	_, err = r.svc.blocklistStore.Upsert(r.t.Context(), &models.CrossSeedBlocklistEntry{InstanceID: instanceID, InfoHash: meta.HashV1})
+	_, err = r.svc.blocklistStore.Upsert(r.t.Context(), instanceID, meta.HashV1, "", models.BlockedTorrent{})
 	require.NoError(r.t, err)
 }
 
-// addEpisodeInstance adds an instance without a route, in hardlink mode, that
-// holds the same episodes as lib.
 func (r *seasonPackRig) addEpisodeInstance(name string) *models.Instance {
 	r.t.Helper()
 	inst, err := r.instances.Create(r.t.Context(), name, qbtstub.New(r.t, r.t.TempDir()).URL, "user", "pass", nil, nil, false, new(true))

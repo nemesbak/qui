@@ -3,35 +3,32 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
-} from "@/components/ui/alert-dialog"
+import { DialogActions } from "@/components/kit/DialogActions"
+import { ResponsiveDialog } from "@/components/kit/ResponsiveDialog"
+import { useReturnFocus } from "@/components/kit/use-return-focus"
 import { getRuleSkipReason } from "@/components/query-builder/constants"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { PathCell } from "@/components/ui/path-cell"
 import { Switch } from "@/components/ui/switch"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TrackerIconImage } from "@/components/ui/tracker-icon"
 import { TruncatedText } from "@/components/ui/truncated-text"
 import { useTrackerCustomizations } from "@/hooks/useTrackerCustomizations"
 import { useTrackerIcons } from "@/hooks/useTrackerIcons"
+import { previewRowCount } from "@/lib/delete-wait"
+import { useIncognito } from "@/lib/incognito"
 import { getStateLabel } from "@/lib/torrent-state-utils"
-import { formatBytes, formatDurationCompact, getRatioColor } from "@/lib/utils"
+import { cn, formatBytes, formatDurationCompact, getRatioColor } from "@/lib/utils"
 import type { AutomationPreviewResult, AutomationPreviewTorrent, PreviewView, RuleCondition } from "@/types"
-import { Download, Loader2 } from "lucide-react"
-import { useId, useMemo } from "react"
+import { Download } from "lucide-react"
+import { useId, useMemo, useRef } from "react"
 import { useTranslation } from "react-i18next"
-import { AnimatedLogo } from "@/components/ui/AnimatedLogo"
+import { Skeleton } from "@/components/ui/skeleton"
+import { TablePlaceholder } from "@/components/kit/Placeholder"
 
-// Tabs component for needed/eligible toggle
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { DeleteWhenCell } from "./DeletePreviewCounts"
 
 interface WorkflowPreviewDialogProps {
   open: boolean
@@ -39,37 +36,25 @@ interface WorkflowPreviewDialogProps {
   title: string
   description: React.ReactNode
   preview: AutomationPreviewResult | null
-  /** Condition used to filter - used to show relevant columns */
   condition?: RuleCondition | null
   onConfirm: () => void
   confirmLabel: string
   isConfirming: boolean
   onLoadMore?: () => void
   isLoadingMore?: boolean
-  /** Use destructive styling (red button) */
   destructive?: boolean
-  /** Use warning styling (amber button) for category changes */
-  warning?: boolean
-  /** Current preview view mode (only shown for delete rules with FREE_SPACE) */
   previewView?: PreviewView
-  /** Callback when user switches preview view */
   onPreviewViewChange?: (view: PreviewView) => void
-  /** Whether to show the preview view toggle (only for FREE_SPACE delete rules) */
   showPreviewViewToggle?: boolean
-  /** Whether the preview is currently loading (e.g., when switching views) */
   isLoadingPreview?: boolean
-  /** Callback to export all preview data to CSV */
   onExport?: () => void
-  /** Whether export is in progress */
   isExporting?: boolean
-  /** Whether the initial preview is loading (dialog just opened, waiting for first results) */
   isInitialLoading?: boolean
-  /** Show score column for score-based sorting previews */
   showScore?: boolean
-  /** Error message when the preview request failed; the dialog still allows saving */
   previewError?: string | null
   dryRun?: boolean
   onDryRunChange?: (dryRun: boolean) => void
+  instancePicker?: React.ReactNode
 }
 
 export function DryRunToggle({ checked, onCheckedChange }: { checked: boolean; onCheckedChange: (checked: boolean) => void }) {
@@ -77,13 +62,12 @@ export function DryRunToggle({ checked, onCheckedChange }: { checked: boolean; o
   const id = useId()
   return (
     <div className="flex items-center justify-between gap-2">
-      <Label htmlFor={id} className="text-sm font-normal cursor-pointer">{t("preferences.workflowDialog.footer.dryRun")}</Label>
+      <Label htmlFor={id} className="cursor-pointer">{t("preferences.workflowDialog.footer.dryRun")}</Label>
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
     </div>
   )
 }
 
-// Extract all field names from a condition tree
 function extractConditionFields(cond: RuleCondition | null | undefined): Set<string> {
   const fields = new Set<string>()
   if (!cond) return fields
@@ -103,12 +87,10 @@ function extractConditionFields(cond: RuleCondition | null | undefined): Set<str
   return fields
 }
 
-// Column definitions for dynamic columns
 type ColumnDef = {
   key: string
   header: string
   align: "left" | "right" | "center"
-  // Fields that trigger this column to appear
   triggerFields: string[]
   render: (t: AutomationPreviewTorrent) => React.ReactNode
 }
@@ -275,7 +257,6 @@ export function WorkflowPreviewDialog({
   onLoadMore,
   isLoadingMore = false,
   destructive = true,
-  warning = false,
   previewView = "needed",
   onPreviewViewChange,
   showPreviewViewToggle = false,
@@ -287,12 +268,23 @@ export function WorkflowPreviewDialog({
   previewError = null,
   dryRun = false,
   onDryRunChange,
+  instancePicker,
 }: WorkflowPreviewDialogProps) {
   const { t, i18n } = useTranslation(["instances", "automations"])
   const { t: tTorrents } = useTranslation("torrents")
   const { data: trackerCustomizations } = useTrackerCustomizations()
   const { data: trackerIcons } = useTrackerIcons()
-  const hasMore = !!preview && preview.examples.length < preview.totalMatches
+  const incognito = useIncognito()
+  const returnFocus = useReturnFocus()
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const focusCancel = (event: Event) => {
+    event.preventDefault()
+    returnFocus.remember()
+    cancelRef.current?.focus()
+  }
+  const rowCount = preview ? previewRowCount(preview) : 0
+  const hasMore = !!preview && preview.examples.length < rowCount
+  const showDeleteWhen = !!preview?.waitingCount
   const showScoreColumn = showScore && !!preview?.examples.some(t => t.score !== undefined && t.score !== null)
   const dynamicColumns = useMemo(
     () => createDynamicColumns(
@@ -303,7 +295,6 @@ export function WorkflowPreviewDialog({
     [i18n, t, tTorrents]
   )
 
-  // Determine which dynamic columns to show based on condition fields
   const visibleDynamicColumns = useMemo(() => {
     const fields = extractConditionFields(condition)
     return dynamicColumns.filter(col =>
@@ -311,225 +302,219 @@ export function WorkflowPreviewDialog({
     )
   }, [condition, dynamicColumns])
 
-  const confirmClassName = destructive? "bg-destructive text-destructive-foreground hover:bg-destructive/90": warning? "bg-amber-600 text-white hover:bg-amber-700": ""
+  const confirmVariant = destructive ? "destructive" : "default"
 
   const dryRunToggle = onDryRunChange && <DryRunToggle checked={dryRun} onCheckedChange={onDryRunChange} />
-
-  // Show loading state when initial preview is being fetched.
-  // Save stays reachable so a slow preview never blocks enabling the rule.
-  if (isInitialLoading) {
-    return (
-      <AlertDialog open={open} onOpenChange={onOpenChange}>
-        <AlertDialogContent className="sm:max-w-md">
-          <div className="flex flex-col items-center justify-center py-12 gap-4">
-            <AnimatedLogo className="h-16 w-16" />
-            <p className="text-sm text-muted-foreground">{t("preferences.workflowPreview.loadingPreview")}</p>
-            <p className="text-xs text-muted-foreground text-center">{t("preferences.workflowPreview.skipPreviewHint")}</p>
-          </div>
-          {dryRunToggle}
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("preferences.workflowPreview.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={onConfirm} disabled={isConfirming} className={confirmClassName}>
-              {isConfirming && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {t("preferences.workflowPreview.saveWithoutPreview")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    )
-  }
+  const hasBody = Boolean(preview?.skipped || isInitialLoading || (preview && preview.examples.length > 0))
+  const pinnedContent = (instancePicker || showPreviewViewToggle) ? (
+    <div className="space-y-3">
+      {instancePicker}
+      {showPreviewViewToggle && (
+        <div className="space-y-2">
+          <Tabs
+            value={previewView}
+            onValueChange={(v) => onPreviewViewChange?.(v as PreviewView)}
+            className="w-full"
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="needed" disabled={isLoadingPreview}>
+                {t("preferences.workflowPreview.neededToReachTarget")}
+              </TabsTrigger>
+              <TabsTrigger value="eligible" disabled={isLoadingPreview}>
+                {t("preferences.workflowPreview.allEligible")}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <p className="text-xs text-muted-foreground">
+            {previewView === "needed" ? t("preferences.workflowPreview.neededDescription") : t("preferences.workflowPreview.eligibleDescription")}
+          </p>
+        </div>
+      )}
+    </div>
+  ) : undefined
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-5xl max-h-[85dvh] flex flex-col">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription asChild>
-            <div className="space-y-3">
-              {previewError ? (
-                <>
-                  <p className="text-destructive font-medium">{t("preferences.workflowPreview.previewFailed", { error: previewError })}</p>
-                  <p className="text-muted-foreground text-sm">{t("preferences.workflowPreview.skipPreviewHint")}</p>
-                </>
-              ) : description}
-              {showPreviewViewToggle && (
-                <div className="space-y-2 pt-1">
-                  <Tabs
-                    value={previewView}
-                    onValueChange={(v) => onPreviewViewChange?.(v as PreviewView)}
-                    className="w-full"
-                  >
-                    <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="needed" disabled={isLoadingPreview}>
-                        {t("preferences.workflowPreview.neededToReachTarget")}
-                      </TabsTrigger>
-                      <TabsTrigger value="eligible" disabled={isLoadingPreview}>
-                        {t("preferences.workflowPreview.allEligible")}
-                      </TabsTrigger>
-                    </TabsList>
-                  </Tabs>
-                  <p className="text-xs text-muted-foreground">
-                    {previewView === "needed"? t("preferences.workflowPreview.neededDescription"): t("preferences.workflowPreview.eligibleDescription")}
-                  </p>
-                </div>
-              )}
+    <ResponsiveDialog
+      kind="quick"
+      role="alertdialog"
+      size="xl"
+      bodyScroll="none"
+      open={open}
+      onOpenChange={onOpenChange}
+      dismissible={!isConfirming}
+      onOpenAutoFocus={focusCancel}
+      onCloseAutoFocus={returnFocus.restore}
+      title={title}
+      description={(
+        <div className="space-y-2">
+          {previewError ? (
+            <>
+              <p className="text-destructive font-medium">{t("preferences.workflowPreview.previewFailed", { error: previewError })}</p>
+              <p className="text-muted-foreground text-sm">{t("preferences.workflowPreview.skipPreviewHint")}</p>
+            </>
+          ) : isInitialLoading ? (
+            <>
+              <span className="sr-only">{t("preferences.workflowPreview.loadingPreview")}</span>
+              <Skeleton className="h-4 w-72 max-w-full" />
+              <p className="text-muted-foreground text-sm">{t("preferences.workflowPreview.skipPreviewHint")}</p>
+            </>
+          ) : description}
+        </div>
+      )}
+      pinned={pinnedContent}
+      footer={(
+        <DialogActions
+          note={dryRunToggle}
+          secondary={onExport && rowCount > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onExport}
+              pending={isExporting}
+            >
+              <Download />
+              {t("preferences.workflowPreview.exportCSV")}
+            </Button>
+          ) : undefined}
+        >
+          <Button ref={cancelRef} type="button" variant="outline" disabled={isConfirming} onClick={() => onOpenChange(false)}>
+            {t("preferences.workflowPreview.cancel")}
+          </Button>
+          <Button type="button" onClick={onConfirm} pending={isConfirming} variant={confirmVariant}>
+            {isInitialLoading ? t("preferences.workflowPreview.saveWithoutPreview") : confirmLabel}
+          </Button>
+        </DialogActions>
+      )}
+    >
+      {hasBody && (
+        <>
+          {preview?.skipped && (
+            <p className="mb-3 shrink-0 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-warning">
+              {getRuleSkipReason(preview.skipped, t)}
+            </p>
+          )}
+
+          {isInitialLoading && (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border">
+              <TablePlaceholder rows={5} columns={5} />
             </div>
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+          )}
 
-        {preview?.skipped && (
-          <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-500">
-            {getRuleSkipReason(preview.skipped, t)}
-          </p>
-        )}
-
-        {preview && preview.examples.length > 0 && (
-          <div className="flex-1 min-h-0 overflow-hidden border rounded-lg relative">
-            {isLoadingPreview && (
-              <div className="absolute inset-0 bg-background/80 flex items-center justify-center z-10">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
-            )}
-            <div className="overflow-auto max-h-[50vh]">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0">
-                  <tr className="border-b">
-                    <th className="text-left p-2 font-medium bg-muted">{t("preferences.workflowPreview.tracker")}</th>
-                    <th className="text-left p-2 font-medium bg-muted">{t("preferences.workflowPreview.name")}</th>
-                    <th className="text-right p-2 font-medium bg-muted">{t("preferences.workflowPreview.size")}</th>
-                    <th className="text-right p-2 font-medium bg-muted">{t("preferences.workflowPreview.ratio")}</th>
-                    <th className="text-right p-2 font-medium bg-muted">{t("preferences.workflowPreview.seedTime")}</th>
-                    {showScoreColumn && <th className="text-right p-2 font-medium bg-muted">{t("preferences.workflowPreview.score")}</th>}
+          {preview && preview.examples.length > 0 && (
+            <div aria-busy={isLoadingPreview || undefined} className={cn("flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border transition-opacity", isLoadingPreview && "opacity-60")}>
+              <Table stickyHeader containerClassName="min-h-0 flex-1">
+                <TableHeader className="bg-muted">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>{t("preferences.workflowPreview.tracker")}</TableHead>
+                    <TableHead>{t("preferences.workflowPreview.name")}</TableHead>
+                    <TableHead className="text-right">{t("preferences.workflowPreview.size")}</TableHead>
+                    <TableHead className="text-right">{t("preferences.workflowPreview.ratio")}</TableHead>
+                    <TableHead className="text-right">{t("preferences.workflowPreview.seedTime")}</TableHead>
+                    {showDeleteWhen && <TableHead>{t("preferences.workflowPreview.deletes")}</TableHead>}
+                    {showScoreColumn && <TableHead className="text-right">{t("preferences.workflowPreview.score")}</TableHead>}
                     {visibleDynamicColumns.map(col => (
-                      <th
+                      <TableHead
                         key={col.key}
-                        className={`p-2 font-medium bg-muted text-${col.align}`}
+                        className={col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"}
                       >
                         {col.header}
-                      </th>
+                      </TableHead>
                     ))}
-                    <th className="text-left p-2 font-medium bg-muted">{t("preferences.workflowPreview.category")}</th>
-                    <th className="text-left p-2 font-medium bg-muted">{t("preferences.workflowPreview.path")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+                    <TableHead>{t("preferences.workflowPreview.category")}</TableHead>
+                    <TableHead>{t("preferences.workflowPreview.path")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {preview.examples.map((torrent) => {
-                    const trackerCustom = trackerCustomizations?.find(c =>
+                    const tracker = incognito.tracker(torrent.tracker)
+                    const trackerCustom = incognito.on ? undefined : trackerCustomizations?.find(c =>
                       c.domains.some(d => d.toLowerCase() === torrent.tracker.toLowerCase())
                     )
                     return (
-                      <tr key={torrent.hash} className="border-b last:border-0 hover:bg-muted/30">
-                        <td className="p-2">
+                      <TableRow key={torrent.hash} className="hover:bg-muted/30">
+                        <TableCell>
                           <div className="flex items-center gap-1.5">
                             <TrackerIconImage
-                              tracker={torrent.tracker}
+                              tracker={tracker}
                               trackerIcons={trackerIcons}
                             />
-                            <span className="truncate max-w-[100px]" title={torrent.tracker}>
-                              {trackerCustom?.displayName ?? torrent.tracker}
-                            </span>
+                            <TruncatedText className="max-w-[100px]" tooltipContent={trackerCustom?.displayName ? tracker : undefined}>
+                              {trackerCustom?.displayName ?? tracker}
+                            </TruncatedText>
                           </div>
-                        </td>
-                        <td className="p-2 max-w-[280px]">
+                        </TableCell>
+                        <TableCell className="max-w-[280px]">
                           <div className="flex items-center gap-1.5">
                             <TruncatedText className="block flex-1 min-w-0">
-                              {torrent.name}
+                              {incognito.torrentName(torrent)}
                             </TruncatedText>
-                            {/* Single cross-seed badge with appropriate variant based on expansion type */}
                             {(torrent.isCrossSeed || torrent.isHardlinkCopy) && (
-                              <span className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded ${
-                                torrent.isHardlinkCopy? "bg-violet-500/10 text-violet-600": "bg-blue-500/10 text-blue-600"
+                              <span className={`shrink-0 text-10 px-1.5 py-0.5 rounded ${
+                                torrent.isHardlinkCopy? "bg-chart-2/10": "bg-chart-4/10"
                               }`}>
                                 {torrent.isHardlinkCopy ? t("preferences.workflowPreview.crossSeedHardlinked") : t("preferences.workflowPreview.crossSeedSameFiles")}
                               </span>
                             )}
                           </div>
-                        </td>
-                        <td className="p-2 text-right font-mono text-muted-foreground whitespace-nowrap">
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-muted-foreground">
                           {formatBytes(torrent.size)}
-                        </td>
-                        <td
-                          className="p-2 text-right font-mono whitespace-nowrap font-medium"
+                        </TableCell>
+                        <TableCell
+                          className="text-right font-mono font-medium"
                           style={{ color: getRatioColor(torrent.ratio) }}
                         >
                           {torrent.ratio === -1 ? "∞" : torrent.ratio.toFixed(2)}
-                        </td>
-                        <td className="p-2 text-right font-mono text-muted-foreground whitespace-nowrap">
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-muted-foreground">
                           {formatDurationCompact(torrent.seedingTime)}
-                        </td>
+                        </TableCell>
+                        {showDeleteWhen && <TableCell><DeleteWhenCell waitsUntil={torrent.waitsUntil} /></TableCell>}
                         {showScoreColumn && (
-                          <td className="p-2 text-right font-mono text-muted-foreground whitespace-nowrap">
+                          <TableCell className="text-right font-mono text-muted-foreground">
                             {torrent.score !== undefined && torrent.score !== null ? torrent.score.toFixed(2) : "-"}
-                          </td>
+                          </TableCell>
                         )}
                         {visibleDynamicColumns.map(col => (
-                          <td key={col.key} className={`p-2 text-${col.align}`}>
+                          <TableCell
+                            key={col.key}
+                            className={col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"}
+                          >
                             {col.render(torrent)}
-                          </td>
+                          </TableCell>
                         ))}
-                        <td className="p-2">
+                        <TableCell>
                           <TruncatedText className="block max-w-[80px] text-muted-foreground">
-                            {torrent.category || "-"}
+                            {incognito.category(torrent.category) || "-"}
                           </TruncatedText>
-                        </td>
-                        <td className="p-2 max-w-[200px]">
-                          <PathCell path={torrent.contentPath} />
-                        </td>
-                      </tr>
+                        </TableCell>
+                        <TableCell className="max-w-[200px]">
+                          <PathCell path={torrent.contentPath} shownPath={torrent.contentPath ? incognito.savePath(torrent.contentPath) : undefined} />
+                        </TableCell>
+                      </TableRow>
                     )
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
+              {hasMore && (
+                <div className="flex shrink-0 items-center justify-between gap-3 p-2 text-xs text-muted-foreground border-t bg-muted/30">
+                  <span>{t("preferences.workflowPreview.andMoreTorrents", { count: rowCount - preview.examples.length })}</span>
+                  {onLoadMore && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={onLoadMore}
+                      pending={isLoadingMore}
+                    >
+                      {t("preferences.workflowPreview.loadMore")}
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
-            {hasMore && (
-              <div className="flex items-center justify-between gap-3 p-2 text-xs text-muted-foreground border-t bg-muted/30">
-                <span>{t("preferences.workflowPreview.andMoreTorrents", { count: preview.totalMatches - preview.examples.length })}</span>
-                {onLoadMore && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={onLoadMore}
-                    disabled={isLoadingMore}
-                  >
-                    {isLoadingMore && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    {t("preferences.workflowPreview.loadMore")}
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {dryRunToggle}
-
-        <AlertDialogFooter className="mt-4 sm:justify-between">
-          <div>
-            {onExport && preview && preview.totalMatches > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onExport}
-                disabled={isExporting}
-              >
-                {isExporting ? (
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4 mr-2" />
-                )}
-                {t("preferences.workflowPreview.exportCSV")}
-              </Button>
-            )}
-          </div>
-          <div className="flex gap-2">
-            <AlertDialogCancel>{t("preferences.workflowPreview.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={onConfirm} disabled={isConfirming} className={confirmClassName}>
-              {isConfirming && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {confirmLabel}
-            </AlertDialogAction>
-          </div>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          )}
+        </>
+      )}
+    </ResponsiveDialog>
   )
 }

@@ -11,7 +11,10 @@ import { http, HttpResponse } from "msw"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { _resetClientSettingsForTests, seedAndMarkReady } from "@/lib/client-settings"
+import { trackPageLoader } from "@/lib/loading-handoff"
+import { loadingClock } from "@/test/loadingClock"
 import { server } from "@/test/msw/server"
+import { stubPhone } from "@/test/stubPhone"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 const fixture = vi.hoisted(() => {
@@ -50,7 +53,8 @@ const fixture = vi.hoisted(() => {
   }
 })
 
-const license = vi.hoisted(() => ({ hasPremiumAccess: true }))
+const allCustomThemes = fixture.customThemes
+const license = vi.hoisted(() => ({ hasPremiumAccess: true, isLoading: false }))
 const themeUtils = vi.hoisted(() => ({
   paintCustomThemePreview: vi.fn(),
   endCustomThemePreview: vi.fn(() => Promise.resolve()),
@@ -58,6 +62,7 @@ const themeUtils = vi.hoisted(() => ({
 }))
 const customThemesHook = vi.hoisted(() => ({
   refreshCustomThemes: vi.fn<() => Promise<Array<{ id: string; filename: string; css: string }>>>(() => Promise.resolve([])),
+  isFetching: false,
 }))
 const themeHook = vi.hoisted(() => ({ theme: "free", mode: "dark", dark: true, setTheme: vi.fn(), setVariation: vi.fn() }))
 const clipboard = vi.hoisted(() => ({ copyTextToClipboard: vi.fn<(text: string) => Promise<void>>(() => Promise.resolve()) }))
@@ -71,7 +76,7 @@ vi.mock("@/config/themes", () => ({
 vi.mock("@/hooks/useLicense.ts", () => ({
   useHasPremiumAccess: () => ({
     hasPremiumAccess: license.hasPremiumAccess,
-    isLoading: false,
+    isLoading: license.isLoading,
     isError: false,
   }),
 }))
@@ -86,15 +91,14 @@ vi.mock("@/hooks/useCustomThemes", () => ({
     customThemes: fixture.customThemes,
     errors: [],
     directory: "/config/themes",
-    isFetching: false,
+    isFetching: customThemesHook.isFetching,
     isError: false,
-    refetch: vi.fn(),
   }),
   refreshCustomThemes: customThemesHook.refreshCustomThemes,
 }))
 
 vi.mock("@/hooks/useDebounce", () => ({ useDebounce: (value: unknown) => value }))
-vi.mock("@/hooks/useMediaQuery", () => ({ useIsMobile: () => false }))
+vi.mock("@/hooks/useMediaQuery", async importOriginal => ({ ...await importOriginal<typeof import("@/hooks/useMediaQuery")>(), useIsMobile: () => false }))
 vi.mock("@/lib/utils", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/utils")>(),
   copyTextToClipboard: clipboard.copyTextToClipboard,
@@ -116,14 +120,17 @@ vi.mock("@/components/themes/ThemeLayoutSettings", () => ({
 
 vi.mock("@/hooks/useThemeTargetHint", () => ({ useThemeTargetHint: () => null }))
 
+const translation = vi.hoisted(() => ({ t: (key: string) => key, i18n: { resolvedLanguage: "en", language: "en" } }))
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => translation,
 }))
 
 vi.mock("sonner", () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),
+    loading: vi.fn(() => "loading-toast"),
+    dismiss: vi.fn(),
   },
 }))
 
@@ -133,23 +140,30 @@ beforeEach(() => {
   localStorage.clear()
   _resetClientSettingsForTests()
   license.hasPremiumAccess = true
+  license.isLoading = false
   themeHook.theme = "free"
-  vi.stubGlobal("ResizeObserver", class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  })
+  fixture.customThemes = allCustomThemes
+  customThemesHook.isFetching = false
 })
 
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
 function render(ui: ReactElement) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return rtlRender(<QueryClientProvider client={queryClient}><TooltipProvider>{ui}</TooltipProvider></QueryClientProvider>)
+}
+
+function pickGroup(name: RegExp) {
+  fireEvent.mouseDown(screen.getByRole("tab", { name }), { button: 0 })
+}
+
+function groupTabs(): string[] {
+  return within(screen.getByRole("tablist", { name: "themes.selector.filterLabel" })).getAllByRole("tab").map((tab) => tab.textContent ?? "")
 }
 
 function themeCards(): HTMLElement[] {
@@ -167,7 +181,6 @@ function openThemeMenu(): HTMLElement {
   return screen.getByRole("dialog")
 }
 
-// The theme in use adds themes.menu.inUse to the name of its row.
 function menuCheckbox(menu: HTMLElement, name: string): HTMLElement {
   return within(menu).getByRole("checkbox", { name: (accessibleName) => accessibleName === name || accessibleName === `${name} themes.menu.inUse` })
 }
@@ -177,7 +190,6 @@ async function chooseCardAction(name: string, action: "themes.custom.edit" | "th
   fireEvent.click(await screen.findByRole("menuitem", { name: action }))
 }
 
-// Opens the client settings push and resolves with the body of the next PUT.
 function nextSettingsPush(): Promise<Record<string, string>> {
   seedAndMarkReady({})
   return new Promise((resolve) => {
@@ -207,22 +219,34 @@ describe("ThemeSelector", () => {
   })
 
   it("narrows the catalog by group and by search", () => {
+    seedAndMarkReady({})
     render(<ThemeSelector />)
 
-    fireEvent.click(screen.getByRole("button", { name: /^themes\.groups\.custom/ }))
+    expect(groupTabs()).toEqual(["listFilter.all 5", "themes.groups.free 1", "themes.groups.licensed 3", "themes.groups.custom 1"])
+    pickGroup(/^themes\.groups\.custom/)
     expect(themeCards().map((card) => card.textContent)).toEqual([expect.stringContaining("Custom theme")])
 
-    fireEvent.click(screen.getByRole("button", { name: /^themes\.groups\.all/ }))
+    pickGroup(/^listFilter\.all/)
     fireEvent.change(screen.getByRole("searchbox", { name: "themes.selector.search" }), { target: { value: "community" } })
     expect(themeCards().map((card) => card.textContent)).toEqual([expect.stringContaining("Community theme")])
+    expect(groupTabs()).toEqual(["listFilter.all 1", "themes.groups.free 0", "themes.groups.licensed 1", "themes.groups.custom 0"])
 
     fireEvent.change(screen.getByRole("searchbox", { name: "themes.selector.search" }), { target: { value: "nothing like this" } })
     expect(within(screen.getByRole("list", { name: "themes.selector.title" })).queryAllByRole("listitem")).toEqual([])
     expect(screen.getByText("themes.selector.noMatch")).toBeTruthy()
   })
 
+  it("offers Custom only when custom themes exist", () => {
+    fixture.customThemes = []
+    seedAndMarkReady({})
+    render(<ThemeSelector />)
+
+    expect(groupTabs()).toEqual(["listFilter.all 4", "themes.groups.free 1", "themes.groups.licensed 3"])
+    fireEvent.change(screen.getByRole("searchbox", { name: "themes.selector.search" }), { target: { value: "nothing like this" } })
+    expect(groupTabs()).toEqual(["listFilter.all 0", "themes.groups.free 0", "themes.groups.licensed 0"])
+  })
+
   it("shows two rows of themes until Show all, and every match during a search", () => {
-    // jsdom lays out no grid, so the theme grid reports two columns here.
     const realGetComputedStyle = window.getComputedStyle.bind(window)
     const twoColumns = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
       const style = realGetComputedStyle(element, pseudo)
@@ -236,6 +260,7 @@ describe("ThemeSelector", () => {
       })
     })
     try {
+      seedAndMarkReady({})
       render(<ThemeSelector />)
 
       expect(themeCards()).toHaveLength(4)
@@ -251,10 +276,12 @@ describe("ThemeSelector", () => {
       expect(themeCards()).toHaveLength(5)
       expect(screen.queryByRole("button", { name: "themes.selector.showAll" })).toBeNull()
 
-      // An expanded grid collapses again when the search or the filter changes.
       fireEvent.change(screen.getByRole("searchbox", { name: "themes.selector.search" }), { target: { value: "" } })
       fireEvent.click(screen.getByRole("button", { name: "themes.selector.showAll" }))
-      fireEvent.click(screen.getByRole("button", { name: /^themes\.groups\.all/ }))
+      expect(themeCards()).toHaveLength(5)
+      pickGroup(/^themes\.groups\.licensed/)
+      expect(themeCards()).toHaveLength(3)
+      pickGroup(/^listFilter\.all/)
       expect(themeCards()).toHaveLength(4)
     } finally {
       twoColumns.mockRestore()
@@ -431,6 +458,47 @@ describe("ThemeSelector", () => {
       expect(card.textContent).not.toMatch(/premium/i)
     }
   })
+
+  it("goes on with the wait of the page loader before it while the license check runs", () => {
+    license.isLoading = true
+    const clock = loadingClock()
+    const hidePageLoader = trackPageLoader(document.body)
+    clock.after(900)
+
+    const { container } = render(<ThemeSelector />)
+    hidePageLoader?.()
+
+    expect(container.querySelector<HTMLElement>("[aria-busy=true]")?.style.getPropertyValue("--loading-age")).toBe("900ms")
+  })
+
+  it("leaves Refresh in reach while the theme files refresh on their own, and holds it back during a refresh that the user starts", async () => {
+    customThemesHook.isFetching = true
+    let finish = () => {}
+    customThemesHook.refreshCustomThemes.mockReturnValueOnce(new Promise((resolve) => { finish = () => resolve([]) }))
+    render(<ThemeSelector />)
+    const refresh = screen.getByRole<HTMLButtonElement>("button", { name: "themes.custom.refresh" })
+
+    expect(refresh.disabled).toBe(false)
+
+    fireEvent.click(refresh)
+    await waitFor(() => expect(refresh.disabled).toBe(true))
+    finish()
+    await waitFor(() => expect(refresh.disabled).toBe(false))
+  })
+
+  it.each([
+    ["upright", true],
+    ["tablet", false],
+  ] as const)("on a %s screen, opens Choose menu themes as a drawer (%s) with a close button and without focusing search", (screenKind, asDrawer) => {
+    stubPhone(screenKind)
+    render(<ThemeSelector />)
+    const menu = openThemeMenu()
+
+    expect(menu.hasAttribute("data-vaul-drawer")).toBe(asDrawer)
+    expect(within(menu).getByRole("button", { name: "actions.close" })).toBeTruthy()
+    expect(menu.contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).not.toBe(within(menu).getByRole("searchbox", { name: "themes.selector.search" }))
+  })
 })
 
 const RED_THEME = "/* @name: Red Alert */\n:root { --background: red; }\n.dark { --background: darkred; }\n"
@@ -492,7 +560,7 @@ describe("ThemeSelector custom theme editor", () => {
     fireEvent.change(cssField(), { target: { value: RED_THEME } })
 
     expect(nameField().value).toBe("Red Alert")
-    expect(themeUtils.paintCustomThemePreview).toHaveBeenLastCalledWith(RED_THEME)
+    expect(themeUtils.paintCustomThemePreview).toHaveBeenLastCalledWith(RED_THEME, undefined)
 
     fireEvent.click(saveButton())
 
@@ -515,7 +583,6 @@ describe("ThemeSelector custom theme editor", () => {
     expect(requests[0].body).toEqual({ id: "blood-moon", css: RED_THEME.replace("Red Alert", "Blood Moon") })
   })
 
-  // regression: #4124
   it("keeps a typed name through a later CSS edit", async () => {
     const requests = recordCustomThemeApi(() => HttpResponse.json({ id: "blood-moon", filename: "blood-moon.css", css: "" }, { status: 201 }))
     render(<ThemeSelector />)
@@ -531,7 +598,6 @@ describe("ThemeSelector custom theme editor", () => {
     expect(requests[0].body).toEqual({ id: "blood-moon", css: RED_THEME.replace("darkred", "maroon").replace("Red Alert", "Blood Moon") })
   })
 
-  // regression: #4124
   it("loads the other theme when Edit is clicked while the editor is open", async () => {
     render(<ThemeSelector />)
 
@@ -562,11 +628,10 @@ describe("ThemeSelector custom theme editor", () => {
 
     expect(screen.getByRole("status").textContent).toContain("themes.custom.editor.problems.missingDark")
     expect(themeUtils.paintCustomThemePreview).toHaveBeenCalledTimes(1)
-    expect(themeUtils.paintCustomThemePreview).toHaveBeenLastCalledWith(RED_THEME)
+    expect(themeUtils.paintCustomThemePreview).toHaveBeenLastCalledWith(RED_THEME, undefined)
     expect(saveButton().disabled).toBe(true)
   })
 
-  // regression: #4124
   it("leaves CSS that loads an outside file out of the preview, and Save still asks the server", async () => {
     const refusal = "The theme can load a file from another website, line 4: url() can only use a data: address or a #fragment"
     const requests = recordCustomThemeApi(() => HttpResponse.json({ error: refusal }, { status: 400 }))
@@ -579,14 +644,13 @@ describe("ThemeSelector custom theme editor", () => {
 
     expect(screen.getByText("themes.custom.editor.problems.outsideFile")).toBeTruthy()
     expect(themeUtils.paintCustomThemePreview).toHaveBeenCalledTimes(1)
-    expect(themeUtils.paintCustomThemePreview).toHaveBeenLastCalledWith(RED_THEME)
+    expect(themeUtils.paintCustomThemePreview).toHaveBeenLastCalledWith(RED_THEME, undefined)
 
     fireEvent.click(saveButton())
     expect((await screen.findByRole("alert")).textContent).toContain(refusal)
     expect(requests).toHaveLength(1)
   })
 
-  // regression: #4124
   it("asks before it replaces a theme with the same name, and a yes replaces and selects it", async () => {
     const requests = recordCustomThemeApi((req) =>
       req.method === "POST"
@@ -612,7 +676,23 @@ describe("ThemeSelector custom theme editor", () => {
     expect(requests[1].body).toEqual({ css: RED_THEME })
   })
 
-  // regression: #4124
+  it.each([
+    ["upright", true],
+    ["tablet", false],
+  ] as const)("on a %s screen, asks to replace a theme in a drawer (%s) with Cancel focused", async (screenKind, asDrawer) => {
+    stubPhone(screenKind)
+    recordCustomThemeApi(() => HttpResponse.json({ error: "exists" }, { status: 409 }))
+    render(<ThemeSelector />)
+
+    openNewTheme()
+    fireEvent.change(cssField(), { target: { value: RED_THEME } })
+    fireEvent.click(saveButton())
+
+    const question = await screen.findByRole("alertdialog")
+    expect(question.hasAttribute("data-vaul-drawer")).toBe(asDrawer)
+    expect(document.activeElement).toBe(within(question).getByRole("button", { name: "common:actions.cancel" }))
+  })
+
   it("closes with a message when the list does not load after a save, and selects nothing", async () => {
     const { toast } = await import("sonner")
     recordCustomThemeApi(() => HttpResponse.json({ id: "red-alert", filename: "red-alert.css", css: RED_THEME }, { status: 201 }))
@@ -628,7 +708,6 @@ describe("ThemeSelector custom theme editor", () => {
     expect(themeUtils.setTheme).not.toHaveBeenCalled()
   })
 
-  // regression: #4124
   it("keeps a New theme draft when an earlier Edit finishes loading later", async () => {
     let finishLoad: (files: Array<{ id: string; filename: string; css: string }>) => void = () => {}
     customThemesHook.refreshCustomThemes.mockReturnValueOnce(new Promise(resolve => { finishLoad = resolve }))
@@ -645,7 +724,6 @@ describe("ThemeSelector custom theme editor", () => {
     expect(screen.getByText("themes.custom.editor.newTitle")).toBeTruthy()
   })
 
-  // regression: #4124
   it("finishes a save when New theme is clicked again while it runs", async () => {
     let finishSave: () => void = () => {}
     const saved = new Promise<void>(resolve => { finishSave = resolve })
@@ -665,7 +743,6 @@ describe("ThemeSelector custom theme editor", () => {
     await waitFor(() => expect(screen.queryByLabelText("themes.custom.editor.css")).toBeNull())
   })
 
-  // regression: #4124
   it("keeps an editor that opened while an earlier save was still running", async () => {
     let finishSave: () => void = () => {}
     const saved = new Promise<void>(resolve => { finishSave = resolve })
@@ -721,7 +798,6 @@ describe("ThemeSelector custom theme editor", () => {
     expect(themeUtils.setTheme).not.toHaveBeenCalled()
   })
 
-  // regression: #4124
   it("drops a refused save message when the CSS changes, and shows the live problem", async () => {
     recordCustomThemeApi(() => HttpResponse.json({ error: "line 3: url() can only use a data: address" }, { status: 400 }))
     render(<ThemeSelector />)
@@ -737,7 +813,6 @@ describe("ThemeSelector custom theme editor", () => {
     expect(screen.getByText("themes.custom.editor.problems.missingDark")).toBeTruthy()
   })
 
-  // regression: #4124
   it("edits the current file of a custom theme with replace and keeps the selection", async () => {
     const requests = recordCustomThemeApi(() => HttpResponse.json({ id: "local", filename: "local.css", css: "" }))
     const onDisk = fixture.customThemes[0].rawCss.replace("white", "linen")
@@ -759,7 +834,6 @@ describe("ThemeSelector custom theme editor", () => {
     expect(themeUtils.setTheme).not.toHaveBeenCalled()
   })
 
-  // regression: #4124
   it("keeps the editor closed when Edit cannot read the file, and a retry opens the current file", async () => {
     const { toast } = await import("sonner")
     const onDisk = fixture.customThemes[0].rawCss.replace("white", "linen")
