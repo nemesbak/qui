@@ -1,47 +1,45 @@
 {
-  "pageTitle": "Buscar en indexadores",
-  "pageDescription": "Busca en todos los indexadores activados. Elige un tipo de búsqueda.",
-  "indexerSummary": {
-    "label": "Indexadores",
-    "noEnabled": "No hay indexadores activados",
-    "allEnabled": "Todos los activados ({{count}})",
-    "selected": "{{selected}} de {{total}} seleccionados"
-  },
   "indexerSheet": {
-    "title": "Selección de indexadores",
-    "description": "Elige qué indexadores se incluyen en las búsquedas.",
-    "selectAll": "Seleccionar todos",
-    "clearSelection": "Quitar la selección",
-    "noCategories": "Sin categorías",
     "backend": {
       "prowlarr": "Prowlarr",
       "native": "Nativo",
       "jackett": "Jackett"
-    },
-    "footer": "{{selected}} de {{total}} indexadores activados seleccionados",
-    "done": "Hecho"
+    }
   },
   "instanceSelector": {
-    "chooseTarget": "Elige la instancia de destino",
-    "noInstances": "No hay instancias",
-    "offline": "Sin conexión",
-    "targetNamed": "Destino: {{name}}",
-    "targetNamedOffline": "Destino: {{name}} (sin conexión)",
-    "clearSelection": "Quitar la selección",
-    "noInstancesConfigured": "No hay instancias configuradas",
-    "addInstanceNote": "Añade una instancia de descarga en Ajustes > Instancias."
+    "offline": "Sin conexión"
+  },
+  "picker": {
+    "indexersTitle": "Indexadores donde buscar",
+    "filter": "Filtrar",
+    "all": "Todos",
+    "none": "Ninguno",
+    "done": "Hecho",
+    "noMatch": "Nada coincide con el filtro"
+  },
+  "form": {
+    "indexers": "Indexadores",
+    "indexerCount": "{{selected}}/{{total}}",
+    "removeParam": "Quitar {{label}}",
+    "clearFields": "Vaciar campos",
+    "clearQuery": "Vaciar la búsqueda",
+    "recentSearches": "Búsquedas recientes",
+    "noIndexersTitle": "Todavía no hay indexadores",
+    "noIndexersBody": "Añade un indexador para buscar en él desde esta página.",
+    "noIndexersAction": "Añadir indexadores",
+    "indexersFailed": "No se pudieron cargar los indexadores",
+    "allOffTitle_one": "Tu indexador está desactivado",
+    "allOffTitle_other": "Los {{count}} indexadores están desactivados",
+    "allOffBody": "Activa un indexador para buscar en él desde esta página.",
+    "allOffAction": "Gestiona los indexadores en Ajustes"
   },
   "searchForm": {
     "advanced": "Avanzado",
-    "active": "Activo",
-    "clear": "Limpiar",
     "searching": "Buscando...",
     "search": "Buscar",
-    "advancedNote": "Parámetros Torznab opcionales (pero recomendados).",
+    "advancedNote": "Los ID y números hacen la búsqueda exacta en los indexadores que los admiten.",
     "searchType": "Tipo de búsqueda",
-    "searchQuery": "Búsqueda",
-    "noIndexers": "No hay indexadores activados. Añade y activa indexadores en la",
-    "indexersPage": "página de Indexadores"
+    "searchQuery": "Búsqueda"
   },
   "searchTypes": {
     "movies": {
@@ -105,28 +103,87 @@
     "offset": {
       "label": "Desplazamiento",
       "placeholder": "0"
-    }
+    },
+    "paging": "Paginación"
   },
   "results": {
-    "showing": "Mostrando {{filtered}} de {{total}} resultados",
+    "count_one": "{{count}} resultado",
+    "count_other": "{{count}} resultados",
+    "filteredCount_one": "{{shown}} de {{count}} resultado",
+    "filteredCount_other": "{{shown}} de {{count}} resultados",
+    "searching_one": "Buscando en {{count}} indexador...",
+    "searching_other": "Buscando en {{count}} indexadores...",
     "filterPlaceholder": "Filtrar resultados...",
-    "clearSearch": "Borrar búsqueda",
-    "clearAllFilters": "Quitar todos los filtros de columna",
-    "pickInstance": "Elegir instancia",
-    "download": "Descargar",
-    "viewDetails": "Ver detalles",
-    "clearSelectionButton": "Quitar la selección",
-    "actions": "Acciones",
-    "quickAddTo": "Añadir rápido a...",
+    "clearFilters": "Quitar filtros",
+    "noMatches": "Ningún resultado coincide con los filtros.",
     "cachedSummary": "En caché {{cached}} · Caduca {{expires}}",
-    "cacheSource": "Origen: {{source}} · Alcance: {{scope}}",
-    "refreshReadyIn": "Listo en {{seconds}} s",
+    "cachedAgo": "En caché · {{age}}",
+    "live": "En directo",
+    "partial": "Incompleto",
+    "partialHint": "Algunos indexadores no respondieron. Actualiza para volver a preguntarles.",
+    "refresh": "Actualizar",
     "refreshFromIndexers": "Actualizar desde los indexadores",
+    "showMore": "Mostrar más",
+    "shownOf": "{{shown}} de {{total}} mostrados",
     "categoryFallback": "Categoría {{id}}",
+    "noResults": "No hay resultados",
     "noResultsFor": "No hay resultados para \"{{query}}\"",
-    "enterQuery": "Escribe una búsqueda para empezar",
+    "noResultsHint": "Revisa cómo está escrito, elige otro tipo de búsqueda o busca en más indexadores.",
+    "searchAllIndexers": "Buscar en todos los indexadores",
+    "failed": "La búsqueda falló",
+    "retry": "Reintentar",
+    "idleTitle": "Busca en tus indexadores",
+    "idleHint": "Escribe un título, un ID de IMDb como tt1234567 o un ID de TVDb como tvdb 123456.",
     "free": "Gratis",
-    "freeNeutral": "Neutral"
+    "progress_one": "{{answered}} de {{count}} indexador respondió",
+    "progress_other": "{{answered}} de {{count}} indexadores respondieron",
+    "waitingOn": "Esperando a",
+    "waitingMore": "+{{count}} más",
+    "waitQueued": "en cola",
+    "waitRateLimited": "límite de peticiones, faltan {{time}}",
+    "partialNamed_one": "{{count}} indexador no respondió:",
+    "partialNamed_other": "{{count}} indexadores no respondieron:",
+    "retryMissing_one": "Volver a preguntarle",
+    "retryMissing_other": "Volver a preguntar a estos {{count}}",
+    "refreshCooldownIn": "Actualizar de nuevo en {{seconds}} s",
+    "retryMissingShort": "Volver a preguntar"
+  },
+  "facets": {
+    "collection": "Servicio",
+    "normal": "Normal"
+  },
+  "sort": {
+    "label": "Ordenar",
+    "seeders": "Más seeders",
+    "newest": "Más recientes",
+    "oldest": "Más antiguos",
+    "largest": "Más grandes",
+    "smallest": "Más pequeños",
+    "title": "Título A–Z",
+    "indexer": "Indexador A–Z"
+  },
+  "columns": {
+    "age": "Antigüedad"
+  },
+  "row": {
+    "add": "Añadir",
+    "addTo": "Añadir a",
+    "more": "Más acciones",
+    "openIndexer": "Abrir en el indexador",
+    "copyTitle": "Copiar título",
+    "discount": "{{percent}} %",
+    "upload": "{{factor}}× subida",
+    "addedTo": "Añadido a {{name}}"
+  },
+  "bulk": {
+    "label": "Resultados seleccionados",
+    "selected_one": "{{count}} seleccionado",
+    "selected_other": "{{count}} seleccionado",
+    "selectShown": "Seleccionar todos los mostrados",
+    "addCount_one": "Añadir {{count}}",
+    "addCount_other": "Añadir {{count}}",
+    "addCountTo_one": "Añadir {{count}} a {{name}}",
+    "addCountTo_other": "Añadir {{count}} a {{name}}"
   },
   "historyMeta": "{{type}} · {{count}} resultados · {{timestamp}}",
   "table": {
@@ -134,53 +191,27 @@
     "indexer": "Indexador",
     "size": "Tamaño",
     "seeders": "Semillas",
+    "leechers": "Leechers",
     "category": "Categoría",
     "source": "Origen",
-    "collection": "Colección",
     "group": "Grupo",
     "freeleech": "Freeleech",
-    "published": "Publicado",
     "actions": "Acciones",
-    "downloadTorrent": "Descargar .torrent",
-    "viewDetails": "Ver detalles",
-    "noInfoUrl": "Sin URL de información"
+    "downloadTorrent": "Descargar .torrent"
   },
   "refreshDialog": {
     "title": "¿Saltarse la caché?",
     "description": "La petición irá directamente a cada indexador seleccionado. Úsalo con moderación para no superar los límites de peticiones. Podrás volver a actualizar tras una breve espera.",
-    "cancel": "Cancelar",
     "refreshNow": "Actualizar ahora"
   },
   "cache": {
-    "cacheAndLive": "Caché + en directo",
-    "cacheHit": "De la caché",
-    "liveFetch": "En directo"
+    "cacheAndLive": "Caché + en directo"
   },
   "card": {
-    "actions": "Acciones",
-    "addToInstance": "Añadir a la instancia",
-    "addToNamed": "Añadir a {{name}}",
-    "addToNamedOffline": "Añadir a {{name}} (sin conexión)",
-    "quickAddTo": "Añadir rápido a...",
-    "download": "Descargar",
-    "viewDetails": "Ver detalles",
-    "clearSelection": "Quitar la selección",
-    "seeders": "{{count}} semillas",
-    "published": "Publicado {{date}}"
+    "addToNamed": "Añadir a {{name}}"
   },
   "toast": {
-    "enterSearchQuery": "Escribe una búsqueda o rellena los parámetros avanzados",
-    "selectIndexer": "Elige al menos un indexador",
-    "noEnabledIndexers": "No hay indexadores activados. Añade y activa indexadores primero.",
-    "noResults": "No hay resultados",
-    "foundResults": "{{total}} resultados encontrados{{suffix}}",
-    "cached": " (en caché)",
-    "searchFailed": "Falló la búsqueda: {{error}}",
-    "failedToLoadIndexers": "No se pudieron cargar los indexadores",
-    "addInstanceFirst": "Añade una instancia de descarga en Ajustes -> Instancias",
-    "chooseInstance": "Elige una instancia para añadir los torrents",
     "noDownloadUrl": "Este resultado no tiene URL de descarga",
-    "noInfoUrl": "Este resultado no tiene información adicional",
     "invalidProtocol": "Protocolo de URL no válido",
     "invalidUrl": "Formato de URL no válido"
   }

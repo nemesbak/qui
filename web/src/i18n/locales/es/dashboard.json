@@ -1,10 +1,6 @@
 {
   "title": "Panel",
   "description": "Resumen de todas tus instancias de qBittorrent",
-  "incognito": {
-    "turnOn": "Activar el modo incógnito",
-    "turnOff": "Desactivar el modo incógnito"
-  },
   "stream": {
     "day": "24 h",
     "live": "En directo",
@@ -40,7 +36,6 @@
     "altSpeedTurnOff": "Desactivar los límites de velocidad alternativos",
     "streamStatus": {
       "cached": "Mostrando una instantánea guardada del panel mientras se actualiza",
-      "fallback": "Actualizando las estadísticas del panel",
       "error": "Problema con el flujo de datos; se usa la actualización alternativa"
     }
   },
@@ -58,7 +53,8 @@
     "tracker_error_one": "{{count}} error del tracker",
     "tracker_error_other": "{{count}} errores del tracker",
     "errored_one": "{{count}} error",
-    "errored_other": "{{count}} errores"
+    "errored_other": "{{count}} errores",
+    "opensList": "Abre la lista de torrents filtrada a estos torrents"
   },
   "details": {
     "host": "Host",
@@ -108,7 +104,7 @@
   },
   "storage": {
     "title": "Almacenamiento",
-    "help": "Una o varias de estas barras son estimaciones. Cuando qui no puede leer el disco de una instancia, la parte llena muestra sus torrents y la vacía, el espacio libre. Para ver el uso real del disco, activa el acceso al sistema de archivos local o configura el acceso SSH en los ajustes de la instancia.",
+    "help": "Una o varias barras son estimaciones. Cuando qui no puede leer el disco de una instancia, la parte llena muestra sus torrents y la vacía el espacio libre. Para ver el uso real del disco, activa el acceso local a archivos, o configura el acceso SSH, en los ajustes de la instancia.",
     "free": "{{size}} libres"
   },
   "library": {
@@ -136,6 +132,96 @@
     "getStarted": "Empieza añadiendo tu primera instancia de qBittorrent",
     "allDisabled": "Todas las instancias están desactivadas",
     "enableInstance": "Activa una instancia en Ajustes → Instancias para ver las estadísticas del panel.",
-    "manageInstances": "Gestionar instancias"
+    "enableAction": "Abrir los ajustes de la instancia"
+  },
+  "layout": {
+    "edit": "Editar diseño",
+    "editing": "Editando diseño",
+    "dockLabel": "Controles del diseño del panel",
+    "columnsLabel": "Diseño de columnas",
+    "columns": {
+      "one": "1 col",
+      "two": "2 cols",
+      "three": "3 cols"
+    },
+    "presets": {
+      "button": "Predefinidos",
+      "title": "Diseños iniciales",
+      "default": {
+        "title": "Predeterminada",
+        "description": "Tarjetas principales a la izquierda y paneles laterales a la derecha"
+      },
+      "instancesFirst": {
+        "title": "Instancias primero",
+        "description": "Alertas e instancias arriba a todo lo ancho, estadísticas repartidas debajo"
+      },
+      "threeColumn": {
+        "title": "Vista de 3 columnas",
+        "description": "Banner de biblioteca arriba y tres columnas debajo"
+      },
+      "calmFocus": {
+        "title": "Enfoque mínimo",
+        "description": "Una sola columna con solo velocidad e instancias"
+      }
+    },
+    "cardsButton": "Tarjetas",
+    "newCard": "Nueva",
+    "shelfTitle": "Elige una tarjeta para volver a añadirla",
+    "shelfAllPlaced": "Todas las tarjetas están en tu panel",
+    "shelfEmptyHint": "Oculta cualquier tarjeta desde su cabecera. Las tarjetas nuevas que lleguen en futuras versiones aparecerán aquí.",
+    "closeShelf": "Cerrar el estante de tarjetas",
+    "emptySaveHint": "Añade al menos una tarjeta para guardar el diseño.",
+    "reset": "Volver al predeterminado",
+    "cancel": "Cancelar",
+    "done": "Hecho",
+    "savedToast": "Diseño del panel guardado",
+    "resizeSplit": "Cambiar el reparto de columnas",
+    "autoHides": "Se oculta sola si está vacía",
+    "dragCard": "Arrastrar {{card}}",
+    "moveToZone": "Mover {{card}} a otra sección",
+    "moveToZoneShort": "Mover a sección",
+    "moveUp": "Subir {{card}}",
+    "moveDown": "Bajar {{card}}",
+    "hideCard": "Ocultar {{card}}",
+    "hideCardShort": "Ocultar tarjeta",
+    "chartHeight": {
+      "label": "Altura del gráfico",
+      "compact": "S",
+      "standard": "M",
+      "tall": "L"
+    },
+    "cards": {
+      "speed-chart": "Velocidad y gráfico",
+      "instances": "Instancias",
+      "top-trackers": "Trackers principales, últimas 24 h",
+      "needs-attention": "Requiere atención",
+      "storage": "Almacenamiento",
+      "library": "Biblioteca"
+    },
+    "zones": {
+      "top": "Arriba, a todo lo ancho",
+      "col1": "Columna principal",
+      "col2": "Columna lateral",
+      "col3": "Tercera columna",
+      "bottom": "Abajo, a todo lo ancho"
+    },
+    "emptyZone": {
+      "top": "Suelta aquí una tarjeta para una sección superior a todo lo ancho",
+      "col1": "Suelta tarjetas en la columna principal",
+      "col2": "Suelta tarjetas en la columna lateral",
+      "col3": "Suelta tarjetas en la tercera columna",
+      "bottom": "Suelta aquí una tarjeta para una sección inferior a todo lo ancho"
+    },
+    "emptyHints": {
+      "needs-attention": "Todo en orden ahora mismo. Solo aparece cuando hay alertas.",
+      "storage": "Aparece cuando las instancias informan del espacio libre.",
+      "top-trackers": "Aparece cuando hay historial de subida de 24 h."
+    }
+  },
+  "featureNotice": {
+    "dashboardLayout": {
+      "title": "Personaliza tu panel",
+      "description": "Reordena u oculta tarjetas y elige de 1 a 3 columnas. Cada perfil de visualización guarda su propio diseño."
+    }
   }
 }

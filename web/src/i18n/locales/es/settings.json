@@ -1,6 +1,5 @@
 {
   "title": "Ajustes",
-  "description": "Gestiona las preferencias y la seguridad de la aplicación",
   "tabs": {
     "application": "Aplicación",
     "instances": "Instancias",
@@ -9,11 +8,14 @@
     "integrations": "Integraciones",
     "clientProxy": "Proxy de clientes",
     "apiKeys": "Claves de API",
+    "mcp": "MCP",
     "externalPrograms": "Programas externos",
     "shares": "Compartidos",
+    "transfers": "Transferencias",
     "notifications": "Notificaciones",
     "dateTime": "Hora e idioma",
     "displayProfiles": "Perfiles de visualización",
+    "keyboardShortcuts": "Atajos de teclado",
     "statistics": "Estadísticas",
     "trackers": "Personalización de trackers",
     "premiumThemes": "Temas",
@@ -23,11 +25,40 @@
   "nav": {
     "general": "General",
     "connections": "Conexiones",
-    "access": "Acceso"
+    "access": "Acceso",
+    "marks": {
+      "update": "Actualizar",
+      "disconnected_one": "{{count}} desconectada",
+      "disconnected_other": "{{count}} desconectadas",
+      "license": "Revisar licencia"
+    },
+    "hints": {
+      "application": "Versión, actualizaciones y datos del servidor",
+      "dateTime": "Zona horaria, formato de fecha e idioma",
+      "displayProfiles": "Aspectos guardados de la lista de torrents",
+      "keyboardShortcuts": "Teclas para páginas e instancias",
+      "statistics": "Qué registra qui y cuánto tiempo lo guarda",
+      "trackers": "Renombrar trackers y unir sus dominios",
+      "premiumThemes": "Temas, el menú de temas y tu licencia",
+      "instances": "Los clientes de qBittorrent que gestiona qui",
+      "indexers": "Dónde buscan torrents Búsqueda y Cross-seed",
+      "searchCache": "Cuánto tiempo guarda qui los resultados de búsqueda",
+      "integrations": "Sonarr y Radarr para coincidencias más exactas",
+      "notifications": "A dónde envía qui los avisos y de qué eventos",
+      "externalPrograms": "Scripts y aplicaciones que qui ejecuta sobre un torrent",
+      "shares": "El tracker detrás de los torrents que compartes",
+      "transfers": "Los valores con los que empieza una transferencia nueva",
+      "clientProxy": "Deja que otras aplicaciones lleguen a qBittorrent a través de qui",
+      "apiKeys": "Claves para scripts y aplicaciones que llaman a qui",
+      "mcp": "Deja que un cliente de IA lea y cambie qui",
+      "security": "Tu contraseña",
+      "logs": "Registro en directo, archivos de registro y nivel"
+    }
   },
   "language": {
     "cardTitle": "Idioma",
-    "cardDescription": "Elige el idioma en el que quieres ver la interfaz"
+    "cardDescription": "Elige el idioma en el que quieres ver la interfaz",
+    "loadFailed": "No se pudo cargar {{language}}"
   },
   "changePassword": {
     "currentPassword": "Contraseña actual",
@@ -60,7 +91,8 @@
     "icons": {
       "title": "Iconos de las instancias",
       "description": "Elige cómo aparecen las instancias en la barra lateral y en los menús."
-    }
+    },
+    "testDisabledReason": "Activa la instancia para probarla"
   },
   "integrations": {
     "title": "Sonarr y Radarr",
@@ -75,9 +107,7 @@
     "idLabel": "ID: {{id}}",
     "labels": {
       "created": "Creada:",
-      "lastUsed": "Último uso:",
-      "showHost": "Mostrar el host",
-      "hideHost": "Ocultar el host"
+      "lastUsed": "Último uso:"
     },
     "createDialog": {
       "title": "Nueva clave de proxy",
@@ -91,19 +121,16 @@
       "title": "Clave creada para {{name}}",
       "warning": "Copia ahora la URL del proxy. qui solo la muestra una vez.",
       "proxyUrl": "URL del proxy",
-      "showProxyUrl": "Mostrar la URL del proxy",
-      "hideProxyUrl": "Ocultar la URL del proxy",
       "done": "Hecho"
     },
     "deleteDialog": {
       "title": "¿Borrar la clave?",
       "description": "{{name}} perderá el acceso a qBittorrent a través de qui. No se puede deshacer.",
-      "delete": "Borrar"
+      "delete": "Borrar",
+      "confirm": "Borrar clave"
     },
     "toasts": {
-      "created": "Clave de API de cliente creada correctamente",
       "createFailed": "No se pudo crear la clave de API de cliente",
-      "deleted": "Clave de API de cliente borrada correctamente",
       "deleteFailed": "No se pudo borrar la clave de API de cliente: {{error}}"
     },
     "emptyTitle": "Todavía no hay claves",
@@ -114,11 +141,15 @@
       "clientNameRequired": "El nombre del cliente es obligatorio",
       "selectInstance": "Elige una instancia de qBittorrent"
     },
-    "created": "Creada {{date}}"
+    "created": "Creada {{date}}",
+    "incognito": {
+      "turnOn": "Activar el modo incógnito",
+      "turnOff": "Desactivar el modo incógnito"
+    },
+    "createBlocked": "Copia antes la URL del proxy y pulsa Hecho"
   },
   "apiKeys": {
     "cardTitle": "Claves de API",
-    "loadingAuthMode": "Cargando el modo de autenticación...",
     "authDisabledTitle": "Las claves de API no están disponibles mientras la autenticación integrada esté desactivada",
     "authDisabledDescription": "Las peticiones que pasan tu proxy inverso y tu lista de CIDR permitidos pueden usar directamente la API de qui.",
     "cardDescription": "Gestiona las claves de API para el acceso externo",
@@ -127,7 +158,6 @@
     "createButton": "Crear clave de API",
     "editButton": "Editar {{name}}",
     "deleteButton": "Borrar {{name}}",
-    "loading": "Cargando claves de API...",
     "empty": "Todavía no se ha creado ninguna clave de API",
     "createDialog": {
       "title": "Crear clave de API",
@@ -135,19 +165,51 @@
       "nameLabel": "Nombre",
       "namePlaceholder": "p. ej., Script de automatización",
       "nameRequired": "El nombre es obligatorio",
-      "submit": "Crear clave de API",
-      "creating": "Creando..."
+      "submit": "Crear clave de API"
     },
     "editDialog": {
       "title": "Editar clave de API",
       "description": "Los cambios se aplican en la siguiente petición de esta clave. qui nunca vuelve a mostrar la clave.",
-      "submit": "Guardar cambios",
-      "saving": "Guardando..."
+      "submit": "Guardar cambios"
+    },
+    "templates": {
+      "title": "Plantilla",
+      "help": "Sustituye los permisos de abajo por los que necesita una herramienta y quita el límite de instancias si hace falta. Después puedes cambiar cualquier casilla.",
+      "pick": "Elegir una plantilla",
+      "items": {
+        "autobrr": {
+          "name": "autobrr",
+          "description": "Webhooks de cross-seed y packs de temporada (no cliente de descarga)"
+        },
+        "dashbrr": {
+          "name": "dashbrr",
+          "description": "Lista de instancias y totales de transferencia (dashbrr 0.5.0 o posterior)"
+        },
+        "homepage": {
+          "name": "Homepage",
+          "description": "Widget de qui. Limita la clave a una instancia solo si el widget indica la instancia"
+        },
+        "arrDirScan": {
+          "name": "Sonarr, Radarr, Lidarr, Readarr",
+          "description": "Solo el webhook de Dir Scan. El cliente de descarga usa una clave de proxy de cliente."
+        },
+        "quiExtension": {
+          "name": "qui-extension",
+          "description": "Extensión del navegador para añadir torrents"
+        },
+        "quiExtensionCrossSeed": {
+          "name": "qui-extension (cross-seed)",
+          "description": "Añadir torrents, coincidencia manual y montaje de packs de temporada"
+        }
+      },
+      "custom": {
+        "name": "Personalizado",
+        "description": "Elige tú cada permiso"
+      }
     },
     "permissions": {
-      "title": "Permisos",
       "help": "Escritura incluye lectura y ejecución. Ejecución no incluye lectura, porque los ajustes guardan credenciales.",
-      "required": "Elige al menos un permiso.",
+      "required": "Elige una plantilla o marca un permiso en «Personalizar acceso».",
       "access": "Acceso",
       "allAreas": "Todas las áreas",
       "allAreasExcept": "Todas las áreas salvo {{areas}}",
@@ -180,37 +242,37 @@
         "settings": "Ajustes",
         "logs": "Registros",
         "system": "Sistema"
-      }
+      },
+      "customize": "Personalizar acceso"
     },
     "instanceLimit": {
-      "title": "Límite de instancias",
       "help": "Elige las instancias a las que llega esta clave. Sin elegir ninguna, llega a todas, también a las que añadas más adelante.",
       "reaches": "Llega a",
       "all": "Todas las instancias",
       "only": "Solo {{instances}}",
       "none": "Ninguna instancia. El límite solo contiene instancias borradas.",
-      "deleted": "Instancia borrada {{id}}"
+      "deleted": "Instancia borrada {{id}}",
+      "toggle": "Limitar a algunas instancias",
+      "pickOne": "Elige una instancia o desactiva «Limitar a algunas instancias»."
     },
     "newKey": {
-      "label": "Tu nueva clave de API",
       "warning": "Guarda esta clave ahora. No podrás volver a verla.",
       "done": "Hecho",
-      "apiKey": "Clave de API"
+      "apiKey": "Clave de API",
+      "title": "Clave creada para {{name}}"
     },
     "deleteDialog": {
       "title": "¿Borrar la clave de API?",
-      "description": "Esta acción no se puede deshacer. Las aplicaciones que usen esta clave perderán el acceso.",
-      "cancel": "Cancelar",
-      "delete": "Borrar"
+      "description": "Todas las aplicaciones que usan {{name}} pierden el acceso a qui. No se puede deshacer.",
+      "deleteKey": "Borrar clave"
     },
     "toasts": {
-      "created": "Clave de API creada correctamente",
       "createFailed": "No se pudo crear la clave de API",
-      "deleted": "Clave de API borrada correctamente",
       "deleteFailed": "No se pudo borrar la clave de API",
-      "updated": "Clave de API actualizada correctamente",
       "updateFailed": "No se pudo actualizar la clave de API"
-    }
+    },
+    "createBlocked": "Copia antes la clave y pulsa Hecho",
+    "emptyDescription": "Crea una clave para cada aplicación que use la API de qui."
   },
   "externalPrograms": {
     "cardTitle": "Programas externos",
@@ -243,12 +305,10 @@
     "launchInTerminalDescription": "Si está activado, el programa se abre en una ventana de terminal nueva. Desactívalo para aplicaciones gráficas o programas que no necesitan mostrar salida.",
     "enableProgram": "Activado",
     "toasts": {
-      "created": "Programa externo creado correctamente",
       "createFailed": "No se pudo crear el programa externo: {{error}}",
-      "updated": "Programa externo actualizado correctamente",
       "updateFailed": "No se pudo actualizar el programa externo: {{error}}",
-      "deleted": "Programa externo borrado correctamente",
-      "deleteFailed": "No se pudo borrar el programa externo: {{error}}"
+      "deleteFailed": "No se pudo borrar el programa externo: {{error}}",
+      "toggleFailed": "No se pudo actualizar el programa externo"
     },
     "validation": {
       "nameRequired": "El nombre del programa es obligatorio",
@@ -272,7 +332,8 @@
     "emptyTitle": "No hay programas externos",
     "emptyDescription": "Añade un programa o script para ejecutarlo desde el menú contextual de los torrents.",
     "pathMappingsCount_one": "{{count}} correspondencia de ruta",
-    "pathMappingsCount_other": "{{count}} correspondencias de ruta"
+    "pathMappingsCount_other": "{{count}} correspondencias de ruta",
+    "deleteConfirm": "Borrar programa"
   },
   "notifications": {
     "cardTitle": "Notificaciones",
@@ -313,7 +374,8 @@
       "deleteTitle": "¿Borrar el destino de notificación?",
       "deleteDescription": "Esto quitará {{name}}. Puedes volver a añadirlo más adelante si hace falta.",
       "save": "Guardar",
-      "delete": "Borrar"
+      "delete": "Borrar",
+      "deleteConfirm": "Borrar destino"
     },
     "validation": {
       "nameRequired": "El nombre es obligatorio",
@@ -323,9 +385,7 @@
     "toasts": {
       "created": "Destino de notificación creado correctamente",
       "createFailed": "No se pudo crear el destino de notificación",
-      "updated": "Destino de notificación actualizado correctamente",
       "updateFailed": "No se pudo actualizar el destino de notificación",
-      "deleted": "Destino de notificación borrado correctamente",
       "deleteFailed": "No se pudo borrar el destino de notificación",
       "testSent": "Notificación de prueba enviada correctamente",
       "testFailed": "No se pudo enviar la notificación de prueba"
@@ -338,7 +398,6 @@
     "cardTitle": "Fecha y hora",
     "cardDescription": "Configura la zona horaria, el formato de fecha y cómo se muestra la hora",
     "timezone": "Zona horaria",
-    "detected": "detectada",
     "regions": {
       "UTC": "UTC",
       "Americas": "América",
@@ -354,7 +413,10 @@
     "euFormat": "Formato europeo (DD/MM/AAAA)",
     "relativeFormat": "Relativo (p. ej., \"hace 2 horas\")",
     "preview": "Vista previa",
-    "previewDescription": "Así se verán las fechas y horas en la aplicación"
+    "previewDescription": "Así se verán las fechas y horas en la aplicación",
+    "searchTimezones": "Buscar zonas horarias",
+    "noTimezone": "No se encontró la zona horaria",
+    "detectedHeading": "Detectada"
   },
   "statistics": {
     "cardTitle": "Estadísticas",
@@ -374,7 +436,6 @@
       "label": "Tamaño del historial"
     },
     "deleteHistory": {
-      "label": "Borrar el historial",
       "description": "Borra el historial de transferencias de una instancia o de todas. No podrás recuperarlo.",
       "instance": "Instancia",
       "allInstances": "Todas las instancias",
@@ -382,13 +443,12 @@
       "everything": "Todo",
       "before": "Todo lo anterior a una fecha",
       "date": "Fecha",
-      "button": "Borrar el historial",
       "confirmTitle": "¿Borrar el historial?",
       "confirmEverything": "qui borra todo el historial de {{name}}. El registro vuelve a empezar desde una nueva base. No se puede deshacer.",
       "confirmBefore": "qui borra el historial de {{name}} anterior al {{date}}. Si el registro empezó antes de esa fecha, también se borran los bytes anteriores al primer registro, y \"Registrando desde\" pasa a esa fecha. No se puede deshacer.",
       "sqliteSpace": "El archivo de la base de datos conserva su tamaño. SQLite reutiliza el espacio libre para el historial nuevo.",
       "postgresSpace": "Borrar todo de todas las instancias devuelve el espacio al disco al momento. Tras otro tipo de borrado, Postgres reutiliza el espacio libre para el historial nuevo.",
-      "confirm": "Borrar",
+      "confirm": "Borrar historial",
       "deleted": "Historial borrado",
       "failed": "No se pudo borrar el historial",
       "shrink": {
@@ -397,17 +457,18 @@
         "nextStart": "qui no puede reiniciarse solo en esta instalación. La compactación se hará en el próximo arranque de qui.",
         "tooLittleSpace": "El disco tiene {{free}} libres y compactar necesita hasta {{need}}. Puedes dejarlo desactivado sin problema: SQLite reutiliza el espacio libre para el historial nuevo.",
         "manualDocs": "Reducir el archivo a mano"
-      }
+      },
+      "open": "Borrar historial…"
     },
     "toasts": {
-      "saved": "Ajustes de Estadísticas guardados",
       "saveFailed": "No se pudieron guardar los ajustes de Estadísticas"
     }
   },
   "security": {
     "changePassword": {
       "title": "Cambiar la contraseña",
-      "description": "Actualiza la contraseña de tu cuenta"
+      "description": "Actualiza la contraseña de tu cuenta",
+      "signOutNote": "Al guardar se cierra la sesión. Vuelve a entrar con la contraseña nueva."
     },
     "browserIntegration": {
       "title": "Integración con el navegador",
@@ -447,7 +508,7 @@
       "mutedCount_other": "{{count}} silenciados",
       "mutedMessages": "Mensajes silenciados",
       "clearAll": "Quitar todos",
-      "clear": "Limpiar",
+      "clear": "Vaciar vista",
       "noEntriesMatch": "Ninguna entrada cumple el filtro actual",
       "waiting": "Esperando entradas de registro...",
       "showing": "Mostrando {{shown}} de {{total}} entradas ({{max}} {{mode}})",
@@ -486,7 +547,8 @@
       "description": "El archivo de registro actual y sus copias rotadas.",
       "emptyTitle": "No hay archivos de registro",
       "emptyDescription": "Indica una ruta de archivo de registro para guardar el registro en disco.",
-      "download": "Descargar"
+      "download": "Descargar",
+      "downloadProgress": "{{percent}} % descargado"
     },
     "validation": {
       "maxSize": "Escribe 1 o más",
@@ -496,7 +558,6 @@
   "themes": {
     "selector": {
       "title": "Temas",
-      "loadingDescription": "Cargando los temas disponibles...",
       "description": "Haz clic en un tema para usarlo.",
       "verificationUnavailable": "La verificación de licencias no está disponible. Por ahora no se puede cambiar a un tema con licencia.",
       "notLoaded": "No se han cargado los temas con licencia",
@@ -519,7 +580,6 @@
       "colors": "Variaciones de color"
     },
     "groups": {
-      "all": "Todos",
       "free": "Gratis",
       "licensed": "Con licencia",
       "custom": "Personalizados"
@@ -541,8 +601,6 @@
       "premiumRequiredDescription": "Añade una licencia válida para desbloquear todos los temas."
     },
     "license": {
-      "loadingTitle": "Gestión de licencias",
-      "loadingDescription": "Cargando las licencias de temas...",
       "managementTitle": "Gestión de licencias",
       "managementDescription": "Gestiona tu licencia de temas",
       "providers": {
@@ -622,7 +680,8 @@
         "title": "¿Quitar la licencia?",
         "description": "¿Seguro que quieres quitar esta licencia de esta máquina? qui intentará liberar también la activación remota, pero la licencia se quitará en local aunque esa petición falle.",
         "keyLabel": "Clave de licencia que se quita:",
-        "recoverPrefix": "Si hace falta, podrás recuperarla más adelante desde tu"
+        "recoverPrefix": "Si hace falta, podrás recuperarla más adelante desde tu",
+        "confirm": "Quitar licencia"
       },
       "addDialog": {
         "title": "Añadir licencia",
@@ -699,7 +758,7 @@
       "remove": "Quitar",
       "removeTitle": "¿Quitar {{theme}}?",
       "removeDescription": "qui borra el archivo de este tema de la carpeta de temas. No se puede deshacer. Los dispositivos que usen este tema mostrarán el tema predeterminado.",
-      "removeConfirm": "Quitar",
+      "removeConfirm": "Quitar tema",
       "removed": "Tema quitado",
       "removeFailed": "No se pudo quitar el tema: {{message}}",
       "editLoadFailed": "No se pudo leer el archivo del tema: {{message}}",
@@ -731,7 +790,8 @@
         "previewing": "Previsualizando en este navegador",
         "previewWaits": "La vista previa empieza cuando cambies el CSS.",
         "emptyStatus": "Pega o escribe el CSS de un tema para ver una vista previa."
-      }
+      },
+      "editOpening": "Abriendo {{theme}}…"
     },
     "layout": {
       "title": "Sincronización de temas",
@@ -758,13 +818,15 @@
     },
     "deleteDialog": {
       "title": "¿Borrar la instancia?",
-      "description": "qui dejará de usar {{name}} para buscar ID. No se puede deshacer."
+      "description": "qui dejará de usar {{name}} para buscar ID. No se puede deshacer.",
+      "confirm": "Borrar instancia"
     },
     "unknownError": "Error desconocido",
     "actions": {
       "testConnection": "Probar la conexión",
       "delete": "Borrar",
-      "save": "Guardar"
+      "save": "Guardar",
+      "testing": "Probando… hasta {{seconds}} s"
     },
     "form": {
       "type": "Tipo",
@@ -790,7 +852,8 @@
         "sonarrShort": "Sonarr",
         "radarrShort": "Radarr"
       },
-      "apiKeyKeep": "Déjalo vacío para conservar la clave actual."
+      "apiKeyKeep": "Déjalo vacío para conservar la clave actual.",
+      "advanced": "Avanzado"
     },
     "validation": {
       "nameRequired": "El nombre es obligatorio",
@@ -803,15 +866,13 @@
       "basicPasswordKeepOrEnter": "Escribe una contraseña nueva de autenticación básica o conserva la actual"
     },
     "toasts": {
-      "created": "Instancia ARR creada correctamente",
       "createFailed": "No se pudo crear la instancia ARR: {{error}}",
-      "updated": "Instancia ARR actualizada correctamente",
       "updateFailed": "No se pudo actualizar la instancia ARR: {{error}}",
-      "deleted": "Instancia ARR borrada correctamente",
       "deleteFailed": "No se pudo borrar la instancia ARR: {{error}}",
       "connectionSuccess": "Conexión correcta",
       "connectionFailed": "Error de conexión: {{error}}",
-      "testFailed": "No se pudo probar la conexión: {{error}}"
+      "testFailed": "No se pudo probar la conexión: {{error}}",
+      "toggleFailed": "No se pudo actualizar la instancia ARR"
     },
     "status": {
       "connected": "Conectada",
@@ -828,7 +889,6 @@
     "deleteAllIndexers": "Borrar todos los indexadores",
     "deleteAllDescription": "¿Seguro que quieres borrar los {{count}} indexadores? Esta acción no se puede deshacer.",
     "toast": {
-      "deletedSuccess": "Indexador borrado",
       "deleteFailed": "No se pudo borrar el indexador",
       "deleteAllSuccess": "Borrados los {{count}} indexadores",
       "deleteAllPartial": "{{success}} indexadores borrados, {{failed}} con error: {{names}}",
@@ -840,7 +900,9 @@
       "failedIndexers": "Indexadores con error: {{names}}",
       "capsSynced": "Capacidades sincronizadas desde el backend",
       "failedToSyncCaps": "No se pudieron sincronizar las capacidades",
-      "testFailed": "Falló la prueba de conexión"
+      "testFailed": "Falló la prueba de conexión",
+      "testingProgress_one": "Probado {{done}} de {{count}} indexador...",
+      "testingProgress_other": "Probados {{done}} de {{count}} indexadores..."
     },
     "priorityLabels": {
       "interactive": "Interactiva",
@@ -912,7 +974,8 @@
         "native": "Torznab nativo"
       },
       "buttons": {
-        "save": "Guardar"
+        "save": "Guardar",
+        "contacting": "Contactando con el indexador…"
       },
       "toast": {
         "createdSuccess": "Indexador creado correctamente",
@@ -933,7 +996,8 @@
         "apiKeyRequired": "Escribe la clave de API.",
         "priorityInvalid": "Escribe un número entero, 0 o mayor.",
         "timeoutInvalid": "Escribe un número entero entre 5 y 120."
-      }
+      },
+      "advanced": "Avanzado"
     },
     "autodiscovery": {
       "title": "Descubrir indexadores",
@@ -962,7 +1026,10 @@
         "import": "Importar {{count}} indexador",
         "importPlural": "Importar {{count}} indexadores",
         "selectAll": "Seleccionar todos",
-        "deselectAll": "Deseleccionar todos"
+        "deselectAll": "Deseleccionar todos",
+        "importing": "Importando {{done}} de {{total}}",
+        "retry_one": "Reintentar {{count}} indexador",
+        "retry_other": "Reintentar {{count}} indexadores"
       },
       "selectionCount": "{{selected}} de {{total}} seleccionados",
       "noIndexersFound": "No se han encontrado indexadores",
@@ -979,7 +1046,6 @@
         "importSuccess": "Correcto: {{details}}",
         "importWithWarnings": "{{details}} ({{warningCount}} con avisos)",
         "moreWarnings": "...y {{count}} avisos más",
-        "moreErrors": "...y {{count}} errores más",
         "created": "{{count}} creados",
         "updated": "{{count}} actualizados",
         "failed": "{{count}} con error"
@@ -991,7 +1057,8 @@
         "storedKey": "Se usa la clave de API guardada de este servidor.",
         "indexerCount_one": "{{count}} indexador",
         "indexerCount_other": "{{count}} indexadores"
-      }
+      },
+      "imported": "Importado"
     },
     "table": {
       "name": "Nombre",
@@ -1002,7 +1069,6 @@
       "working": "Funciona",
       "failed": "Con error",
       "untested": "Sin probar",
-      "testAll": "Probar todos",
       "clearFilters": "Quitar filtros",
       "showingCount": "Mostrando {{shown}} de {{total}} indexadores",
       "noMatch": "Ningún indexador cumple los filtros actuales",
@@ -1010,7 +1076,6 @@
       "filterStatus": "Estado",
       "filterTestStatus": "Estado de la prueba",
       "filterBackend": "Backend",
-      "filterAll": "Todos",
       "filterJackett": "Jackett",
       "filterProwlarr": "Prowlarr",
       "filterNative": "Nativo",
@@ -1023,7 +1088,11 @@
       "sortAndFilter": "Ordenar y filtrar",
       "order": "Orden",
       "filterEnabled": "Activados",
-      "filterDisabled": "Desactivados"
+      "filterDisabled": "Desactivados",
+      "testAllCount_one": "Probar {{count}} indexador",
+      "testAllCount_other": "Probar los {{count}}",
+      "testShown_one": "Probar {{count}} mostrado",
+      "testShown_other": "Probar {{count}} mostrados"
     },
     "activity": {
       "title": "Actividad del programador",
@@ -1031,18 +1100,18 @@
       "queued": "En cola",
       "rateLimited": "Límite de peticiones",
       "noActiveTasks": "No hay tareas activas ni límites de peticiones",
-      "andMore": "...y {{count}} más",
       "workersStatus": "{{used}}/{{total}} procesos",
       "ready": "Listo",
       "left": "quedan {{time}}",
-      "description": "Búsquedas en curso, en cola o esperando a que pase un límite de peticiones."
+      "description": "Búsquedas en curso, en cola o esperando a que pase un límite de peticiones.",
+      "jobTitle": "Búsqueda {{priority}}, iniciada {{time}}",
+      "indexersDone_one": "{{completed}} de {{count}} indexador terminado",
+      "indexersDone_other": "{{completed}} de {{count}} indexadores terminados"
     },
     "searchHistory": {
       "title": "Historial de búsquedas",
       "searches": "{{count}} búsquedas",
       "noSearchesYet": "Todavía no hay búsquedas",
-      "successful": "{{count}} correctas",
-      "failed": "{{count}} con error",
       "source": "Origen: {{source}}",
       "results": "{{count}} resultados",
       "detail": {
@@ -1068,7 +1137,10 @@
       },
       "description": "Las últimas búsquedas que qui ha enviado a tus indexadores.",
       "showAll": "Mostrar las {{count}}",
-      "showFewer": "Mostrar menos"
+      "showFewer": "Mostrar menos",
+      "lastN_one": "{{successful}} correctas, {{failed}} fallidas en la última búsqueda",
+      "lastN_other": "{{successful}} correctas, {{failed}} fallidas en las últimas {{count}}",
+      "noMatch": "Ninguna búsqueda coincide con el filtro"
     },
     "list": {
       "testing": "Probando",
@@ -1076,7 +1148,8 @@
       "emptyTitle": "Todavía no hay indexadores",
       "emptyDescription": "Descúbrelos en Jackett o Prowlarr, o añade uno a mano.",
       "capabilities_one": "{{count}} capacidad",
-      "capabilities_other": "{{count}} capacidades"
+      "capabilities_other": "{{count}} capacidades",
+      "testedAgo": "{{status}}, probado {{age}}"
     }
   },
   "gazelle": {
@@ -1128,18 +1201,46 @@
       "commit": "Commit",
       "buildDate": "Fecha de compilación",
       "updateStatus": "Estado de las actualizaciones",
+      "availableUpdate": "Actualización disponible",
+      "lastChecked": "Última comprobación",
       "statuses": {
         "disabled": "Desactivado",
-        "disabledDetail": "La comprobación de actualizaciones está desactivada",
         "devBuild": "Versión de desarrollo",
         "checking": "Comprobando…",
-        "checkingDetail": "Buscando actualizaciones",
-        "updateAvailable": "Actualización disponible",
         "upToDate": "Al día",
-        "upToDateDetail": "Tienes la última versión",
-        "notCheckedYet": "Todavía sin comprobar",
-        "lastChecked": "Última comprobación {{date}}"
+        "couldNotCheck": "No se pudo comprobar",
+        "couldNotCheckDetail": "Ninguna comprobación de actualizaciones ha salido bien",
+        "requestFailedDetail": "Falló la petición a qui",
+        "notCheckedYet": "Todavía sin comprobar"
       }
+    },
+    "problemReports": {
+      "label": "Informes de problemas",
+      "onDescription": "«Informar de un problema» envía tu texto, con los datos que añade qui, a los mantenedores de qui.",
+      "offDescription": "qui no muestra forma de informar de un problema y no envía informes.",
+      "offDescriptionSignedIn": "qui no muestra forma de informar de un problema y no envía informes. Sigues con la sesión iniciada como {{name}} con {{provider}}.",
+      "sentReports": "Informes enviados ({{count}})",
+      "saveFailed": "No se pudo guardar el interruptor de informes de problemas: {{message}}"
+    },
+    "channel": {
+      "title": "Actualizaciones",
+      "description": "Elige qué versiones ofrece qui como actualización.",
+      "label": "Canal de actualizaciones",
+      "help": "Estable ofrece cada versión publicada. Nightly ofrece una compilación firmada del último código de desarrollo cada noche que cambia.",
+      "stable": "Estable",
+      "nightly": "Nightly",
+      "stableOnNightlyBuild": "Esta compilación nightly se queda instalada hasta que salga una versión estable más nueva. qui nunca baja de versión, porque una nightly puede cambiar la base de datos de formas que una versión anterior no sabe leer.",
+      "stableOnNightlyBuildSqlite": "Esta compilación nightly se queda instalada hasta que salga una versión estable más nueva. qui nunca baja de versión, porque una nightly puede cambiar la base de datos de formas que una versión anterior no sabe leer. Para volver a Estable, <docs>restaura la copia de la base de datos</docs> que qui guardó antes de actualizar, o tu propia copia de antes.",
+      "stableOnNightlyBuildPostgres": "Esta compilación nightly se queda instalada hasta que salga una versión estable más nueva. qui nunca baja de versión, porque una nightly puede cambiar la base de datos de formas que una versión anterior no sabe leer. Para volver a Estable, <docs>restaura una copia pg_dump</docs> de antes de actualizar.",
+      "confirmNightlyTitle": "¿Cambiar a Nightly?",
+      "confirmNightlyDescription": "Las compilaciones nightly salen del último código de desarrollo. Tras instalar una, qui no puede volver a Estable hasta la siguiente versión estable. Para tener vuelta atrás, haz antes una copia de la base de datos.",
+      "confirmNightlyDescriptionSqlite": "Las compilaciones nightly salen del último código de desarrollo. Tras instalar una, qui no puede volver a Estable hasta la siguiente versión estable. Antes de que una nightly cambie la base de datos, qui guarda una copia en la carpeta de datos para que puedas volver a Estable.",
+      "confirmNightlyDescriptionSqliteLowSpace": "Las compilaciones nightly salen del último código de desarrollo. Tras instalar una, qui no puede volver a Estable hasta la siguiente versión estable. Antes de que una nightly cambie la base de datos, qui guarda una copia en la carpeta de datos si hay sitio en el disco. Para tener vuelta atrás, haz antes una copia de la base de datos.",
+      "confirmNightlyDescriptionPostgres": "Las compilaciones nightly salen del último código de desarrollo. Tras instalar una, qui no puede volver a Estable hasta la siguiente versión estable. qui no guarda copia de una base de datos Postgres. Para tener vuelta atrás, haz antes una copia con pg_dump.",
+      "confirmNightlyLowSpace": "Tu base de datos ocupa {{size}} y el disco tiene {{free}} libres. qui deja parte del disco libre, así que puede que no haya sitio para una copia.",
+      "confirmNightly": "Cambiar a Nightly",
+      "saved": "Canal de actualizaciones guardado",
+      "saveFailed": "No se pudo guardar el canal de actualizaciones"
     },
     "support": {
       "description": "qui es gratis. Quienes lo apoyan y las licencias de temas pagan el trabajo que hay detrás.",
@@ -1160,7 +1261,11 @@
         "restartingTitle": "Reiniciando qui…",
         "restartingDetail": "La página se recargará cuando qui vuelva a responder.",
         "slowTitle": "qui todavía no responde",
-        "slowDetail": "Puede que qui siga arrancando; esta página sigue esperando. Revisa los registros de qui. Si has cambiado el puerto o la URL base, abre qui en la nueva dirección."
+        "slowDetail": "Puede que qui siga arrancando; esta página sigue esperando. Revisa los registros de qui. Si has cambiado el puerto o la URL base, abre qui en la nueva dirección.",
+        "waitingDetail": "qui se ha detenido. La página se recarga cuando qui vuelva a arrancar y responda.",
+        "reloadingTitle": "qui ha vuelto",
+        "reloadingDetail": "Recargando la página…",
+        "shrinkSlowDetail": "Una base de datos grande puede tardar varios minutos. La página se recarga cuando qui vuelva a responder. Si tarda mucho más, revisa los registros de qui."
       }
     },
     "update": {
@@ -1208,9 +1313,18 @@
         "installedDetail": "Recarga la página para abrir la nueva versión.",
         "reload": "Recargar la página",
         "noBackup": "qui se ha actualizado, pero no ha guardado copia: {{error}}. Para volver atrás, descarga la versión anterior a mano.",
-        "rollbackIntro": "Si la nueva versión no arranca, ejecuta este comando y vuelve a arrancar qui:",
+        "rollbackIntro": "Si la versión nueva no arranca, ejecuta este comando y vuelve a arrancar qui. Si entonces qui se niega a arrancar, indica qué copia de la base de datos restaurar, y los pasos de vuelta atrás explican cómo.",
         "rollbackLabel": "Comando para volver atrás",
-        "rollbackDocs": "Pasos para volver atrás"
+        "rollbackDocs": "Pasos para volver atrás",
+        "restartingTitle": "Instalada la v{{version}}, reiniciando…"
+      },
+      "howTo": "Cómo actualizar…",
+      "notesFor": "Notas de {{version}}",
+      "stages": {
+        "downloading": "Descargando y comprobando {{version}}…",
+        "checking": "Buscando {{version}}…",
+        "downloadingPercent": "Descargando {{version}}… {{percent}} %",
+        "installing": "Comprobando e instalando {{version}}…"
       }
     },
     "runtime": {
@@ -1236,11 +1350,14 @@
       "database": "Base de datos",
       "configDir": "Carpeta de configuración",
       "dataDir": "Carpeta de datos"
+    },
+    "elapsed": {
+      "clock": "{{time}} hasta ahora"
     }
   },
   "trackerCustomizations": {
     "cardTitle": "Personalización de trackers",
-    "cardDescription": "Cambia el nombre de los trackers y junta en una sola entrada los dominios de un mismo tracker.",
+    "cardDescription": "Renombra trackers y une los dominios de un tracker en una sola entrada. Selecciona trackers para renombrarlos o unirlos.",
     "loading": "Cargando trackers…",
     "mergedFrom": "Unido a partir de: {{domains}}",
     "original": "Original: {{domain}}",
@@ -1282,8 +1399,8 @@
       "conflictsWith": "Choca con: {{name}}",
       "skip": "Omitir",
       "overwrite": "Sobrescribir",
-      "importing": "Importando...",
-      "import": "Importar"
+      "import": "Importar",
+      "importingProgress": "Importando {{done}} de {{total}}"
     },
     "toasts": {
       "noCustomizationsToExport": "No hay personalizaciones que exportar",
@@ -1302,14 +1419,155 @@
     "emptyTitle": "Todavía no hay trackers",
     "emptyDescription": "Los trackers aparecen aquí cuando una instancia tiene torrents.",
     "importButton": "Importar",
-    "exportButton": "Exportar",
-    "selectionHint": "Selecciona trackers para renombrarlos o unirlos.",
+    "selectionLabel": "Trackers seleccionados",
     "selectedCount_one": "{{count}} seleccionado",
     "selectedCount_other": "{{count}} seleccionados",
-    "clearSelection": "Quitar",
     "deleteDialog": {
       "title": "¿Borrar la personalización?",
-      "description": "Los trackers de {{name}} volverán a mostrar sus propios dominios. No se puede deshacer."
+      "description": "Los trackers de {{name}} volverán a mostrar sus propios dominios. No se puede deshacer.",
+      "confirm": "Borrar personalización"
+    },
+    "copyJsonButton": "Copiar como JSON",
+    "pickTrackersToMerge": "Elige trackers para unir en {{name}}"
+  },
+  "mcp": {
+    "cardTitle": "MCP",
+    "cardDescription": "Deja que un cliente MCP, como Claude Code, lea y cambie qui.",
+    "enabled": {
+      "label": "Endpoint MCP",
+      "onDescription": "Los clientes MCP pueden conectarse en la dirección de abajo.",
+      "offDescription": "Mientras esté desactivado, ningún cliente MCP puede conectarse."
+    },
+    "allowDeletes": {
+      "label": "Permitir borrados",
+      "onDescription": "Un cliente MCP puede borrar torrents, sus archivos y otros datos guardados, hasta donde lo permita su clave de API.",
+      "offDescription": "Un cliente MCP no puede borrar nada.",
+      "needsEndpoint": "Disponible cuando el endpoint MCP esté activado."
+    },
+    "address": {
+      "label": "Dirección"
+    },
+    "header": {
+      "label": "Cabecera de la clave de API",
+      "hint": "Crea una clave en <keys>Claves de API</keys>. Sus permisos deciden qué puede hacer el cliente MCP.",
+      "noKey": "No hace falta clave de API, porque la autenticación está desactivada."
+    },
+    "clients": {
+      "title": "Conectar un cliente",
+      "description": "Elige tu cliente MCP y copia su configuración.",
+      "descriptionOff": "Activa antes el endpoint MCP y luego elige tu cliente MCP y copia su configuración.",
+      "pick": "Cliente MCP",
+      "run": "Ejecuta esto en un terminal.",
+      "runWithKey": "Ejecuta esto en un terminal, con una clave de API en lugar de <mono>{{placeholder}}</mono>.",
+      "addToFile": "Añade esto a <mono>{{file}}</mono>.",
+      "addToFileWithKey": "Añade esto a <mono>{{file}}</mono>, con una clave de API en lugar de <mono>{{placeholder}}</mono>.",
+      "addToFileWithVariable": "Añade esto a <mono>{{file}}</mono> y pon en <mono>{{variable}}</mono> una clave de API en el entorno donde se ejecuta {{client}}.",
+      "needsVersion": "Necesita {{client}} {{version}} o posterior.",
+      "claudeCode": {
+        "name": "Claude Code"
+      },
+      "codex": {
+        "name": "Codex"
+      },
+      "grokBuild": {
+        "name": "Grok Build"
+      },
+      "vsCode": {
+        "name": "VS Code"
+      },
+      "t3Code": {
+        "name": "T3 Code"
+      },
+      "other": {
+        "value": "Para otro cliente, usa Streamable HTTP con la dirección y la cabecera de arriba.",
+        "valueNoKey": "Para otro cliente, usa Streamable HTTP con la dirección de arriba."
+      }
+    },
+    "toasts": {
+      "saveFailed": "No se pudieron guardar los ajustes de MCP"
+    }
+  },
+  "shortcuts": {
+    "groupDescriptions": {
+      "navigation": "Abre una página desde cualquier sitio.",
+      "instances": "Abre una instancia, en el orden de la barra lateral.",
+      "torrentActions": "Se aplica a los torrents marcados de una lista de torrents.",
+      "fixedKeys": "Integradas. Estas teclas no se pueden cambiar."
+    },
+    "groups": {
+      "navigation": "Navegación",
+      "instances": "Instancias",
+      "torrentActions": "Acciones de torrents",
+      "fixedKeys": "Teclas fijas"
+    },
+    "subgroups": {
+      "state": "Estado",
+      "queue": "Cola",
+      "organize": "Organizar",
+      "limitsAndModes": "Límites y modos",
+      "copyAndShare": "Copiar y compartir"
+    },
+    "fixedKeys": {
+      "openPalette": "Abrir la paleta",
+      "focusSearch": "Ir al campo de búsqueda",
+      "selectAll": "Seleccionar todos",
+      "moveRow": "Moverse una fila",
+      "extendSelection": "Ampliar la selección",
+      "openDetails": "Abrir los detalles",
+      "escape": "Cerrar los detalles, quitar las marcas o vaciar la búsqueda",
+      "scrollList": "Desplazar la lista"
+    },
+    "addFor": "Añadir atajo para {{command}}",
+    "changeKey": "Cambiar {{key}} de {{command}}",
+    "removeKey": "Quitar {{key}}",
+    "recorderLabel": "Grabar atajo para {{command}}",
+    "pressAKey": "Pulsa una tecla…",
+    "browserReservedHint": "Las teclas que se reserva el navegador o el sistema, como {{key}}, no llegan aquí.",
+    "errors": {
+      "fixedKey": "{{key}} es una tecla fija: {{action}}",
+      "ime": "Desactiva el método de entrada para grabar una tecla",
+      "dead": "Las teclas muertas se combinan con la siguiente, así que no pueden formar parte de un atajo",
+      "altgr": "AltGr escribe caracteres, así que no puede formar parte de un atajo"
+    },
+    "inactiveReason": "Inactivo — {{command}} usa {{key}}",
+    "status": {
+      "started": "Grabando atajo para {{command}}. Pulsa una tecla, o Esc para cancelar.",
+      "recorded": "Grabada {{key}} para {{command}}.",
+      "cancelled": "Grabación cancelada.",
+      "removed": "Quitada {{key}} de {{command}}.",
+      "moved": "Movida {{key}} a {{command}}.",
+      "reset": "{{command}} vuelve a sus teclas predeterminadas.",
+      "resetAll": "Todos los atajos vuelven a sus teclas predeterminadas."
+    },
+    "description": "Abre un grupo y pulsa una tecla para cambiarla, o + para añadir otra.",
+    "places": {
+      "everywhere": "En todas partes",
+      "torrentList": "Lista de torrents"
+    },
+    "openNamedInstance": "Abrir {{name}}",
+    "instanceSlot": "Instancia {{number}}",
+    "noInstance": "Ninguna instancia",
+    "noActiveInstances": "No hay instancias activas.",
+    "keyCount_one": "{{count}} tecla",
+    "keyCount_other": "{{count}} teclas",
+    "changedMark": "{{command}} está cambiado respecto al predeterminado",
+    "resetToDefault": "Volver al predeterminado",
+    "moveItHere": "Moverla aquí",
+    "move": {
+      "title": "¿Moverla aquí?",
+      "description": "{{key}} ejecuta {{holder}}. ¿Moverla a {{command}}?"
+    },
+    "resetAll": {
+      "action": "Restablecer todo",
+      "title": "¿Restablecer todos los atajos?",
+      "description_one": "{{count}} comando cambiado vuelve a sus teclas predeterminadas.",
+      "description_other": "{{count}} comandos cambiados vuelven a sus teclas predeterminadas."
+    },
+    "search": {
+      "label": "Buscar por comando, grupo o tecla",
+      "placeholder": "Buscar atajos...",
+      "noMatch": "Ningún comando ni tecla coincide con «{{query}}».",
+      "matchCount": "{{shown}} de {{total}}"
     }
   }
 }

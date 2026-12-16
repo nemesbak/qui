@@ -1,15 +1,15 @@
 {
   "page": {
-    "title": "Transferencias",
-    "description": "Sigue lo que qui mueve entre instancias y lo que compartes con otras personas."
+    "title": "Transferencias"
   },
   "tabs": {
     "transfers": "Transferencias",
-    "shares": "Compartidos"
+    "shares": "Compartidos",
+    "running_one": "{{count}} en marcha",
+    "running_other": "{{count}} en marcha"
   },
   "chips": {
     "label": "Mostrar",
-    "all": "Todas",
     "active": "Activas",
     "waiting": "En espera",
     "finished": "Terminadas",
@@ -33,11 +33,12 @@
     "byDeletedRule": "Por una regla que ya no existe",
     "retryAt": "Reintento {{time}}",
     "timeLeft": "quedan {{time}}",
-    "unknownInstance": "Instancia {{id}}"
+    "unknownInstance": "Instancia {{id}}",
+    "bytes": "{{done}} de {{total}}"
   },
   "ways": {
     "sftp": "Copia por SFTP",
-    "local": "Copia en el disco de qui",
+    "local": "Enlazar o copiar en el disco de qui",
     "none": "Sin copia",
     "bittorrent": "BitTorrent",
     "fallback": "Método desconocido"
@@ -50,7 +51,8 @@
     "done": "Hecha",
     "failed": "Con error",
     "cancelled": "Cancelada",
-    "fallback": "Estado desconocido"
+    "fallback": "Estado desconocido",
+    "cancelling": "Cancelando…"
   },
   "hints": {
     "tcpAndUtp": "{{instance}} usa la opción predeterminada de qBittorrent, \"TCP y μTP\". En las pruebas de qui, \"Solo TCP\" fue unas tres veces más rápido. Cámbialo en los ajustes de BitTorrent de {{instance}}."
@@ -62,7 +64,6 @@
     "remove": "Quitar",
     "retried": "La transferencia vuelve a ejecutarse.",
     "cancelled": "qui cancela la transferencia y deshace lo que hizo.",
-    "removed": "Se ha quitado la fila.",
     "failed": "Error: {{message}}"
   },
   "cancelDialog": {
@@ -73,11 +74,18 @@
   },
   "list": {
     "description": "Torrents que qui mueve a otra instancia y ejecuciones de las reglas Exportar a una instancia.",
-    "empty": "Todavía no hay ninguna transferencia aquí.",
     "pages": "Páginas de la lista",
     "range": "{{from}}–{{to}} de {{total}}",
     "previous": "Anterior",
-    "next": "Siguiente"
+    "next": "Siguiente",
+    "nothing": {
+      "all": "Aún no hay transferencias",
+      "active": "No se está moviendo nada",
+      "waiting": "No hay nada esperando",
+      "finished": "Aún no ha terminado nada",
+      "failed": "No ha fallado nada"
+    },
+    "nothingHint": "Inicia una con «Transferir a instancia…» en el menú de un torrent, o con una regla de «Exportar a instancia»."
   },
   "bulk": {
     "label": "Filas seleccionadas",
@@ -88,7 +96,6 @@
     "wholeChip_other": "Las {{count}} seleccionadas",
     "pickAll_one": "Seleccionar {{count}}",
     "pickAll_other": "Seleccionar las {{count}}",
-    "clear": "Quitar",
     "done": {
       "retry_one": "{{count}} fila vuelve a ejecutarse.",
       "retry_other": "{{count}} filas vuelven a ejecutarse.",
@@ -162,40 +169,54 @@
   "form": {
     "target": "Instancia de destino",
     "targetPlaceholder": "Elige una instancia",
+    "noTarget": "Ninguna instancia",
     "noTargets": "Añade otra instancia para transferirle torrents.",
     "savePath": "Ruta de guardado",
     "savePathHelp": "La carpeta en el destino. qui conserva debajo las carpetas del torrent y de sus cross-seeds. Vacío usa la ruta de guardado de la categoría en el destino, o la ruta de guardado predeterminada del destino si no hay categoría. Con la ruta vacía, el torrent también recibe la gestión automática de torrents si ese es el modo predeterminado del destino.",
     "savePathPlaceholder": "Ruta de guardado predeterminada del destino",
     "savePathPlaceholderCategory": "Ruta de guardado de la categoría",
+    "savePathFromSource": "Mantener la ruta de guardado del origen",
+    "savePathFromSourceHelp": "Cada torrent mantiene su carpeta. Si las dos instancias ven esa carpeta en la misma ruta, no se copia ningún archivo. Un cross-seed que va a la instancia de Cross-seed del destino toma la carpeta de tus ajustes de cross-seed.",
     "category": "Categoría",
     "noCategory": "Sin categoría",
+    "sameAsSource": "Igual que en el origen",
     "tags": "Etiquetas",
     "tagsPlaceholder": "etiqueta1, etiqueta2",
+    "extraTags": "Etiquetas extra",
+    "tagsFromSource": "Mantener las etiquetas del origen",
     "after": "Tras la transferencia",
     "afterHelp": "Qué hace qui con el torrent del origen cuando el destino ya lo siembra.",
     "afterOptions": {
       "removeWithFiles": "Quitar el torrent y sus archivos del origen",
       "keepFiles": "Quitar el torrent del origen y conservar sus archivos",
-      "keepSeeding": "Seguir sembrando en el origen"
+      "keepSeeding": "Seguir sembrando en el origen",
+      "keepStopped": "Detener el torrent en el origen y conservarlo"
     },
     "leaveStopped": "Dejar el torrent detenido en el destino",
+    "moveCrossSeeds": "Mover también sus cross-seeds",
+    "moveCrossSeedsHelp": "Si está desactivado, sus cross-seeds se quedan en el origen con sus archivos, salvo que también los transfieras.",
     "way": "Método",
     "wayHelp": "Automático copia a través de qui cuando qui llega por su propio disco a los archivos de un lado y, si no, pasa los archivos por un torrent de transferencia entre los dos qBittorrent.",
     "wayOptions": {
       "auto": "Automático",
       "copy": "Copiar a través de qui",
       "bittorrent": "Torrent de transferencia"
-    }
+    },
+    "moreOptions": "Más opciones",
+    "moreOptionsHint": "Ruta de guardado, categoría, etiquetas, cross-seeds, método, inicio en el destino",
+    "changedCount_one": "{{count}} cambiado",
+    "changedCount_other": "{{count}} cambiado"
   },
   "dialog": {
     "title": "Transferir a otra instancia",
-    "verified": "qui comprueba cada pieza en el destino antes de tocar el origen.",
+    "verified": "qui cambia el torrent y sus archivos en el origen solo cuando el destino tiene todas las piezas.",
     "warningsMore": "Mostrar los avisos completos",
     "warningsLess": "Mostrar una línea de cada aviso",
     "start": "Iniciar la transferencia",
     "starting": "Iniciando…",
     "started": "La transferencia de {{name}} espera su turno.",
-    "cancel": "Cerrar"
+    "cancel": "Cerrar",
+    "showTransfers": "Ver transferencias"
   },
   "summary": {
     "title": "Resumen",
@@ -208,13 +229,71 @@
     "free": "Libre en el destino",
     "unknown": "Desconocido",
     "freeUnknown": "Espacio libre desconocido: antes de qBittorrent 5.3, qBittorrent solo lo informa en su ruta de guardado predeterminada.",
+    "newCategories_one": "Categoría nueva en {{instance}}: {{categories}}",
+    "newCategories_other": "Categorías nuevas en {{instance}}: {{categories}}",
+    "pathOnBoth": "En el origen y el destino:",
+    "pathOnSource": "En el origen:",
+    "pathOnTarget": "En el destino:",
     "notEnoughSpace": "El destino tiene menos espacio libre del que necesita la transferencia.",
     "noFileAccess": "qui no puede ver los archivos de {{instance}}, así que un archivo con otro contenido en la misma ruta podría sustituirse.",
-    "crossSeedsStay_one": "{{count}} cross-seed se queda en {{source}}. Lee estos archivos mediante enlaces duros, y qui no puede crear enlaces duros en {{target}} sin acceso a sus archivos. Para moverlo también, da a qui acceso a los archivos de {{target}}, en el disco de qui o por SSH, o vuelve a hacer cross-seed en {{target}}.",
-    "crossSeedsStay_other": "{{count}} cross-seeds se quedan en {{source}}. Leen estos archivos mediante enlaces duros, y qui no puede crear enlaces duros en {{target}} sin acceso a sus archivos. Para moverlos también, da a qui acceso a los archivos de {{target}}, en el disco de qui o por SSH, o vuelve a hacer cross-seed en {{target}}.",
-    "crossSeedsStayForced_one": "{{count}} cross-seed se queda en {{source}}. Lee estos archivos mediante enlaces duros, y un torrent de transferencia no puede crear enlaces duros. Para moverlo también, elige el método \"Automático\" o \"Copiar a través de qui\".",
-    "crossSeedsStayForced_other": "{{count}} cross-seeds se quedan en {{source}}. Leen estos archivos mediante enlaces duros, y un torrent de transferencia no puede crear enlaces duros. Para moverlos también, elige el método \"Automático\" o \"Copiar a través de qui\".",
+    "crossSeedsStay_one": "{{count}} cross-seed se queda en {{source}}. Mantiene sus propios archivos mediante hard links, y qui no puede crear hard links en {{target}} sin acceso a archivos. Para moverlo también, da a qui acceso a los archivos de {{target}}, en su propio disco o por SSH, o vuelve a hacer cross-seed en {{target}}.",
+    "crossSeedsStay_other": "{{count}} cross-seeds se quedan en {{source}}. Mantienen sus propios archivos mediante hard links, y qui no puede crear hard links en {{target}} sin acceso a archivos. Para moverlos también, da a qui acceso a los archivos de {{target}}, en su propio disco o por SSH, o vuelve a hacer cross-seed en {{target}}.",
+    "crossSeedsStayForced_one": "{{count}} cross-seed se queda en {{source}}. Mantiene sus propios archivos mediante hard links, y un torrent de transferencia no puede crear hard links. Para moverlo también, elige el método «Automático» o «Copiar a través de qui».",
+    "crossSeedsStayForced_other": "{{count}} cross-seeds se quedan en {{source}}. Mantienen sus propios archivos mediante hard links, y un torrent de transferencia no puede crear hard links. Para moverlos también, elige el método «Automático» o «Copiar a través de qui».",
+    "crossSeedsLeft_one": "{{count}} cross-seed se queda en {{source}}, porque «Mover también sus cross-seeds» está desactivado.",
+    "crossSeedsLeft_other": "{{count}} cross-seeds se quedan en {{source}}, porque «Mover también sus cross-seeds» está desactivado.",
+    "crossSeedsLeftLinked_one": "{{count}} cross-seed se queda en {{source}}, porque «Mover también sus cross-seeds» está desactivado. Mantiene sus propios archivos mediante hard links.",
+    "crossSeedsLeftLinked_other": "{{count}} cross-seeds se quedan en {{source}}, porque «Mover también sus cross-seeds» está desactivado. Mantienen sus propios archivos mediante hard links.",
+    "crossSeedsLeftAtPath_one": "{{count}} cross-seed se queda en {{source}}, porque «Mover también sus cross-seeds» está desactivado. Comparte archivos en la misma ruta, así que los archivos se quedan en {{source}} y qui no los quita cuando el cross-seed se va. Un cross-seed con hard links o reflinks lo evita.",
+    "crossSeedsLeftAtPath_other": "{{count}} cross-seeds se quedan en {{source}}, porque «Mover también sus cross-seeds» está desactivado. Comparten archivos en la misma ruta, así que los archivos se quedan en {{source}} y qui no los quita cuando los cross-seeds se van. Los cross-seeds con hard links o reflinks lo evitan.",
+    "linkedFiles_one": "{{count}} archivo ya está en {{target}} por una transferencia anterior. qui lo enlaza allí, o lo copia si falla el enlace.",
+    "linkedFiles_other": "{{count}} archivos ya están en {{target}} por una transferencia anterior. qui los enlaza allí, o copia los que fallen al enlazar.",
     "crossSeed": "Cross-seed",
     "crossSeedInstance": "En {{instance}}"
+  },
+  "currentSteps": {
+    "prepare": "Preparando ambos lados",
+    "copyHardlink": "Copiando un hard link",
+    "check": "Comprobando en el destino",
+    "checkFiles": "Comprobando los archivos en el destino",
+    "checkPartials": "Comprobando los archivos parciales en el destino",
+    "place": "Colocando los archivos",
+    "after": "Tratando el origen",
+    "removePlaced": "Quitando los archivos colocados",
+    "fallBackToSftp": "Copiando por SFTP en su lugar"
+  },
+  "batch": {
+    "from": "Desde {{instance}}",
+    "plan": "qui inicia una transferencia por cada torrent, o por cada grupo de torrents que comparten archivos. Un mensaje muestra el progreso.",
+    "newCategories": "{{instance}} crea cada categoría que le falte.",
+    "planning": "Planificados {{planned, number}} de {{total, number}}",
+    "route": "De {{source}} a {{target}}",
+    "stop": "Detener",
+    "done_one": "{{count, number}} torrent iniciado",
+    "done_other": "{{count, number}} torrents iniciados",
+    "transfers_one": "En {{count, number}} transferencia",
+    "transfers_other": "En {{count, number}} transferencias",
+    "skipped_one": "{{count, number}} omitido: {{reason}}",
+    "skipped_other": "{{count, number}} omitidos: {{reason}}",
+    "stopped_one": "Detenido antes de {{count, number}} torrent",
+    "stopped_other": "Detenido antes de {{count, number}} torrents",
+    "lost": "qui se reinició mientras planificaba las transferencias",
+    "lostHint": "Vuelve a marcar los torrents para iniciar sus transferencias.",
+    "reasons": {
+      "held": "Otra transferencia tiene el torrent.",
+      "moving": "qBittorrent está moviendo el torrent.",
+      "incomplete": "El torrent no está completo.",
+      "other": "Otros motivos. El registro de qui nombra cada torrent."
+    },
+    "uniqueSize": "Tamaño único",
+    "freeAt": "Espacio libre en {{folder}}. Algunos torrents pueden acabar en otras carpetas. En su turno, cada transferencia comprueba el espacio libre en la carpeta superior que comparten sus torrents, cuando qui puede leerlo. No se comprueba un disco montado por debajo de esa carpeta.",
+    "linkedTorrents_one": "Una transferencia anterior puso los archivos de {{count}} torrent en {{target}}, así que qui enlaza los archivos que siguen allí cuando puede y copia el resto.",
+    "linkedTorrents_other": "Una transferencia anterior puso los archivos de {{count}} torrents en {{target}}, así que qui enlaza los archivos que siguen allí cuando puede y copia el resto."
+  },
+  "settings": {
+    "title": "Transferencias",
+    "description": "Una transferencia nueva y una nueva acción «Transferir a instancia» empiezan con estos valores. Un flujo guardado conserva los suyos.",
+    "save": "Guardar",
+    "saved": "Valores predeterminados de transferencia guardados"
   }
 }

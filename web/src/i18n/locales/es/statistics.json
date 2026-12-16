@@ -2,7 +2,6 @@
   "title": "Estadísticas",
   "recordingSince": "Registrando desde {{date}}",
   "notRecording": "qui todavía no ha registrado ninguna transferencia.",
-  "partial": "Periodo parcial",
   "periods": {
     "24h": "24 horas",
     "7d": "7 días",
@@ -48,10 +47,8 @@
     "upload": "Subida",
     "download": "Descarga",
     "other": "Otros",
-    "otherCount": "Otros ({{groups}})",
     "total": "Total",
     "gap": "Incluye un hueco en el registro de {{duration}}",
-    "gapLabel": "hueco {{duration}}",
     "foldedDay": "(día completo, UTC)",
     "weekOf": "Semana del {{date}}",
     "empty": "Sin transferencias en este periodo."
@@ -71,10 +68,6 @@
     "weekendsDetail": "de la subida se hizo en sábado o domingo",
     "months": "Subida por mes, por tracker"
   },
-  "groups": {
-    "public": "Públicos",
-    "noTracker": "Sin tracker"
-  },
   "errors": {
     "load": "No se pudieron cargar las estadísticas: {{message}}"
   },
@@ -90,7 +83,7 @@
     "title": "Torrents borrados",
     "description": "Quién borró cada torrent y sus cifras finales. El borrado más reciente va primero.",
     "filters": {
-      "all": "Todos",
+      "label": "Borrado por",
       "automation": "Automatizaciones",
       "user": "Tú",
       "other": "Otros"
@@ -182,6 +175,7 @@
     "deleted": "Borrado",
     "crossSeed": "Cross-seed",
     "note": "Un torrent borrado conserva su puesto con su nombre. Cada torrent cuenta para el tracker que tiene ahora. Primeras 24 horas es lo que subió en las 24 horas siguientes a añadirlo; está vacío si qui vio el torrent por primera vez después.",
+    "seededNote": "Sembrado es la subida del periodo dividida entre el tamaño del torrent. 1,00x es una copia completa.",
     "utcNote": "Cada barra es un día UTC.",
     "yearNote": "Cada barra es un día UTC, salvo la de un año: pasado el tiempo de conservación del detalle, qui guarda una sola cifra por torrent y año."
   },

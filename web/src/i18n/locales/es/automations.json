@@ -1,13 +1,17 @@
 {
   "page": {
     "title": "Automatizaciones",
-    "description": "Servicios de automatización por instancia que gestiona qui.",
     "noInstances": "Todavía no hay instancias configuradas. Añade una en Ajustes para usar los servicios."
   },
   "tabs": {
     "workflows": "Flujos",
     "reannounce": "Reanunciar",
-    "orphanScan": "Escaneo de huérfanos"
+    "orphanScan": "Escaneo de huérfanos",
+    "activeWorkflows_one": "{{count}} activa",
+    "activeWorkflows_other": "{{count}} activas",
+    "instancesOn_one": "{{count}} activa",
+    "instancesOn_other": "{{count}} activas",
+    "scanRunning": "En marcha"
   },
   "queryBuilder": {
     "noConditions": "Sin condiciones",
@@ -169,6 +173,17 @@
       "Mode": "Modo",
       "Files": "Archivos"
     },
+    "fieldTypes": {
+      "string": "texto",
+      "float": "número",
+      "integer": "número entero",
+      "percentage": "porcentaje",
+      "bytes": "tamaño",
+      "duration": "duración",
+      "speed": "velocidad",
+      "boolean": "sí/no",
+      "choice": "opción"
+    },
     "operators": {
       "equals": "es igual a",
       "notEquals": "no es igual a",
@@ -231,10 +246,16 @@
       "trackerHealth": "Requiere qBittorrent 5.1 o superior",
       "qbittorrent50": "Requiere qBittorrent 5.0 o superior",
       "qbittorrent52": "Requiere qBittorrent 5.2 o superior",
-      "localFilesystemAccess": "Requiere acceso al sistema de archivos local",
+      "localFilesystemAccess": "Necesita acceso local a archivos",
       "remoteInstance": "No disponible en instancias remotas",
-      "filesystemAccess": "Requiere acceso al sistema de archivos. Activa el acceso al sistema de archivos local o configura el acceso SSH en los ajustes de la instancia."
+      "filesystemAccess": "Necesita acceso al sistema de archivos. Activa el acceso local a archivos, o configura el acceso SSH, en los ajustes de la instancia."
     },
-    "ruleSkip": "No se ejecuta en esta instancia: {{field}} requiere {{requires}}."
+    "ruleSkip": "No se ejecuta en esta instancia: {{field}} requiere {{requires}}.",
+    "loadingCategories": "Cargando categorías…",
+    "removeCondition": "Quitar condición",
+    "removeGroup": "Quitar grupo",
+    "dragCondition": "Arrastrar condición",
+    "switchToOr": "Cumplir cualquier condición (O)",
+    "switchToAnd": "Cumplir todas las condiciones (Y)"
   }
 }
